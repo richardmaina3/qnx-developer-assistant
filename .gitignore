@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+*.pem
+*.key
+id_*
+
+# QNX SDK and build outputs (never bundle QNX content)
+qnx800/
+nto/
+*.o
+*.so
+*.dep
+
+# Evaluation output that may hold transcripts until reviewed
+tests/eval/results/raw/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
