@@ -36,5 +36,8 @@ def build_server(
             description=spec.description,
             annotations=spec.annotations(),
             meta=spec.meta(),
+            # One JSON text block only: structured output would send every result twice and add an
+            # outputSchema to the tool list, both of which cost context tokens.
+            structured_output=False,
         )
     return server, registry

@@ -2,30 +2,78 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). See [Architecture.md](Architecture.md) for the design and [Changelog.md](Changelog.md) for what exists so far.
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` tool exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
-## What it will do
+## Tools
 Six tools in the default `core` toolset, each calling real QNX tooling:
 
-| Tool | Calls | Purpose |
-|---|---|---|
-| `qnx_doctor` | SDP environment, `ssh`, `pidin`, `slog2info` | Diagnose the host, SDP, SSH and target; print labelled fix commands |
-| `qnx_build` | `make`, `qcc` | Build for x86_64 or aarch64le with a compact error summary |
-| `qnx_run` | `ssh`, `chmod`, the built binary | Deploy to the target, run, return output and exit code |
-| `qnx_processes` | `pidin` | List processes and explain QNX thread states |
-| `qnx_logs` | `slog2info` | Filtered log triage |
-| `qnx_new_project` | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
+| Tool | Status | Calls | Purpose |
+|---|---|---|---|
+| `qnx_doctor` | built (skeleton) | SDP environment, `qcc`, `make`, `ssh` | Diagnose the host, SDP and target; print labelled fix commands, never change anything |
+| `qnx_build` | planned | `make`, `qcc` | Build for x86_64 or aarch64le with a compact error summary |
+| `qnx_run` | planned | `ssh`, `chmod`, the built binary | Deploy to the target, run, return output and exit code |
+| `qnx_processes` | planned | `pidin` | List processes and explain QNX thread states |
+| `qnx_logs` | planned | `slog2info` | Filtered log triage |
+| `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
+
+Per-tool pages are generated from the tool specs in [docs/tool-reference/](docs/tool-reference/).
 
 ## Requirements
-- QNX SDP 8.0 (tested on 8.0.0) installed locally with the free QNX Everywhere license. This project never bundles QNX software or documentation.
-- A QEMU target running QNX 8.0, reachable over SSH with key authentication through a host alias (default `qnx-qemu`).
-- Python 3.11 or later. Windows 11 is the primary, tested host.
+- **QNX SDP 8.0**, tested on 8.0.0, installed with the free QNX Everywhere license. This project never bundles QNX software or documentation. The SDP is found at `QNX_SDP_ROOT`, or `~/qnx800` by default.
+- A **QEMU target running QNX 8.0**, reachable over SSH with key authentication through a host alias (default `qnx-qemu`, or set `QNX_TARGET_ALIAS`). The alias used in testing:
+  ```
+  Host qnx-qemu
+      HostName 127.0.0.1
+      Port 2222
+      User root
+      MACs hmac-sha2-256
+      IdentityFile <path to your key>
+      IdentitiesOnly yes
+  ```
+  `MACs hmac-sha2-256` is required with Windows OpenSSH against the QNX 8.0.0 sshd (without it the connection fails with "Corrupted MAC on input").
+- **Python 3.11 or later.** Tested on Windows 11 with Python 3.13. Linux is supported by design; the unit tests also run in CI on Linux but the tool has not been run against a target from Linux yet.
+
+## Install and connect
+```
+python -m venv <somewhere outside synced folders>
+<venv>\Scripts\python -m pip install -e ".[dev]"
+```
+Connect it to **Claude Code** (tested with 2.1.332 on Windows) using the absolute path of that Python:
+```
+claude mcp add qnx-developer-assistant -- <venv>\Scripts\python.exe -m qnx_dev_assistant
+```
+A project-level `.mcp.json` works too, but Claude Code asks for approval of project servers in an interactive session first. Then ask the agent to run `qnx_doctor`. Other clients (VS Code, Cursor) are not tested yet and are not claimed.
+
+### Try it without an AI account
+The MCP Inspector CLI can call the tools directly (tested with Inspector 2.5.0):
+```
+npx @modelcontextprotocol/inspector@2.5.0 --cli <venv>\Scripts\qnx-dev-assistant.exe --method tools/list
+npx @modelcontextprotocol/inspector@2.5.0 --cli <venv>\Scripts\qnx-dev-assistant.exe --method tools/call --tool-name qnx_doctor
+```
+
+### Configuration (environment variables)
+| Variable | Meaning |
+|---|---|
+| `QNX_TOOLSETS` | Comma list of toolsets (default `core`; `all` and `default` work) |
+| `QNX_EXCLUDE_TOOLS` | Comma list of tool names to leave out |
+| `QNX_MAX_SAFETY` | `observe`, `build`, `deploy` (default) or `destructive`; tools above it are not registered |
+| `QNX_SDP_ROOT`, `QNX_TARGET_ALIAS` | SDP install folder; ssh host alias of the target |
+
+A bad value never fails silently: the server starts in a degraded mode that exposes only `qnx_doctor`, which names the error and the valid choices. `qnx-dev-assistant --check` and `--list-toolsets` show the same without starting the server.
+
+## Tests
+```
+python -m pytest                     # unit tests; replays real captured output, no SDP or target needed
+QNX_RUN_INTEGRATION=1 python -m pytest   # also runs the live doctor test against your running target
+```
+Tests that need a real SDP skip themselves when none is installed.
 
 ## Evidence of QNX use
-To be filled in as tools are built: one row per tool naming the file, function, QNX command and a captured real output.
+| Tool | Code | QNX commands | Real captured output |
+|---|---|---|---|
+| `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py), [`qnx/sdp_env.py`](src/qnx_dev_assistant/qnx/sdp_env.py), [`qnx/ssh.py`](src/qnx_dev_assistant/qnx/ssh.py) | `qnxsdp-env` then `qcc`, `make`; `ssh` to the target | [`tests/fixtures/target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX qemu-qnx800-x86_64 8.0.0 ... x86pc x86_64`, plus `pidin`, `slog2info`, `df`, `mount` |
 
-## Build and run instructions
-To be written when the first tools run end to end.
+More rows are added as tools are built.
 
 ## About the use of AI
 This project was developed with substantial assistance from Claude (Anthropic) through Claude Code. The author directed the design, reviewed the work and takes responsibility for it.

@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- Added the package scaffold: command runner (argument lists only, timeouts, output caps, process-tree kill), output sanitiser, validation types, fixed ssh templates and SDP environment capture
+- Added the tool registry (toolsets, exclusions, safety cap, degraded doctor-only mode), the stdio server, `--check` and `--list-toolsets`
+- Added `qnx_doctor` (skeleton): checks configuration, SDP environment and target reachability
+- Added fixture capture and scrubbing tools, a first fixture captured from QNX 8.0.0 on QEMU, generated tool reference pages, a schema snapshot test, a token-budget estimate test and a no-shell lint
+- Added CI workflow, README with evidence table and the MCP Inspector try-out, and CONTRIBUTING
 - Project named QNX Developer Assistant
 - Initial project setup
 - Added `Architecture.md` (planned design) and this changelog
