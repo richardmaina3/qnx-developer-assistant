@@ -1,0 +1,42 @@
+"""Capture real output from your running QNX target into a scrubbed test fixture.
+
+    python scripts/capture_fixture.py target-basic
+    python scripts/capture_fixture.py my-tool --templates uname pidin
+
+Only the fixed ssh templates in qnx_dev_assistant.qnx.ssh are run. Output is truncated,
+scrubbed (paths, names, addresses, emails; key material and tokens are refused) and
+verified clean before anything is written. Review the file before you commit it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import sys
+from pathlib import Path
+
+from qnx_dev_assistant.fixtures.capture import DEFAULT_TEMPLATES, capture_target, write_fixture
+from qnx_dev_assistant.fixtures.scrub import ScrubError
+from qnx_dev_assistant.qnx.runner import CommandRunner
+
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("name", help="fixture name, written to tests/fixtures/<name>.json")
+    parser.add_argument("--templates", nargs="+", default=list(DEFAULT_TEMPLATES), help="ssh templates to run")
+    parser.add_argument("--max-lines", type=int, default=200, help="keep at most this many lines per stream")
+    args = parser.parse_args()
+    try:
+        fixture = asyncio.run(capture_target(CommandRunner(), args.templates, max_lines=args.max_lines))
+    except (ScrubError, ValueError) as exc:
+        print(f"not written: {exc}", file=sys.stderr)
+        return 1
+    path = write_fixture(fixture, FIXTURES / f"{args.name}.json")
+    print(f"wrote {path} ({len(fixture['calls'])} calls, meta {fixture['meta']}). Review it before committing.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
