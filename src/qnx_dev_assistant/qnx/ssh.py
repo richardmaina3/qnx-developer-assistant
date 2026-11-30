@@ -1,0 +1,96 @@
+"""Fixed ssh command templates for the single configured target.
+
+ssh sends one string to the target's shell, so remote commands come only from the fixed
+templates below; the few variable parts are validated against strict patterns and quoted,
+and data (such as a binary) travels on standard input, never in the command string.
+The target is the user's ssh host alias; no tool parameter chooses a host, user or port.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shlex
+from dataclasses import dataclass
+from typing import Mapping
+
+from .runner import Runner, RunResult
+
+DEFAULT_ALIAS = "qnx-qemu"
+_ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=10")
+
+_SLOTS = {
+    "target_file": re.compile(r"^/tmp/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"),
+    "identifier": re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"),
+    "uint": re.compile(r"^[0-9]{1,6}$"),
+}
+
+
+class TemplateError(ValueError):
+    pass
+
+
+def target_alias(environ: Mapping[str, str] | None = None) -> str:
+    """The one configured target alias (``QNX_TARGET_ALIAS``, default ``qnx-qemu``)."""
+    alias = (environ if environ is not None else os.environ).get("QNX_TARGET_ALIAS", DEFAULT_ALIAS)
+    if not _ALIAS.match(alias):
+        raise TemplateError("QNX_TARGET_ALIAS must be a plain ssh host alias (letters, digits, '.', '_', '-')")
+    return alias
+
+
+@dataclass(frozen=True)
+class RemoteTemplate:
+    name: str
+    template: str
+    slots: Mapping[str, str] = None  # slot name -> kind in _SLOTS
+
+    def render(self, **values: str) -> str:
+        slots = dict(self.slots or {})
+        if set(values) != set(slots):
+            raise TemplateError(f"template {self.name!r} needs exactly these values: {sorted(slots)}")
+        safe = {}
+        for key, kind in slots.items():
+            value = str(values[key])
+            if not _SLOTS[kind].match(value):
+                raise TemplateError(f"{key} does not match the allowed pattern for {kind}")
+            safe[key] = shlex.quote(value)
+        return self.template.format(**safe)
+
+
+TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
+    RemoteTemplate("echo_ok", "echo ok"),
+    RemoteTemplate("uname", "uname -a"),
+    RemoteTemplate("pidin", "pidin"),
+    RemoteTemplate("pidin_info", "pidin info"),
+    RemoteTemplate("slog2info", "slog2info"),
+    RemoteTemplate("df", "df -h"),
+    RemoteTemplate("mount", "mount"),
+    RemoteTemplate("deploy", "cat > {path} && chmod 755 {path}", {"path": "target_file"}),
+    RemoteTemplate("remote_size", "ls -l {path}", {"path": "target_file"}),
+    RemoteTemplate("run_binary", "{path}", {"path": "target_file"}),
+)}
+
+
+def ssh_argv(alias: str, remote_command: str) -> list[str]:
+    if not _ALIAS.match(alias):
+        raise TemplateError("invalid ssh host alias")
+    return ["ssh", *SSH_OPTIONS, alias, remote_command]
+
+
+async def ssh_run(
+    runner: Runner,
+    template: str,
+    *,
+    alias: str | None = None,
+    stdin: bytes | None = None,
+    timeout: float = 30.0,
+    **values: str,
+) -> RunResult:
+    """Run one fixed template on the target and return the result."""
+    try:
+        tpl = TEMPLATES[template]
+    except KeyError:
+        raise TemplateError(f"unknown remote template {template!r}; known: {sorted(TEMPLATES)}") from None
+    command = tpl.render(**values)
+    return await runner.run(ssh_argv(alias or target_alias(), command), stdin=stdin, timeout=timeout)
