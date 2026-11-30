@@ -1,4 +1,4 @@
-﻿import qnx_dev_assistant
+import qnx_dev_assistant
 
 
 def test_package_imports():

@@ -89,6 +89,13 @@ def test_ssh_argv_has_fixed_options_and_one_command_string():
         ssh.ssh_argv("-oProxyCommand=evil", "x")
 
 
+@pytest.mark.skipif(os.name != "nt", reason="PROGRAMDATA is a Windows OpenSSH requirement")
+def test_ssh_environment_restores_programdata_for_a_reduced_environment():
+    reduced = {"PATH": "x", "USERPROFILE": "C:\\Users\\u", "SYSTEMDRIVE": "D:"}
+    assert ssh.ssh_environment(reduced)["PROGRAMDATA"] == "D:\\ProgramData"
+    assert ssh.ssh_environment({**reduced, "ProgramData": "E:\\pd"}).get("PROGRAMDATA") is None
+
+
 def test_ssh_run_uses_the_template_through_the_runner():
     fixture = {"calls": [{"argv": ssh.ssh_argv("qnx-qemu", "echo ok"), "returncode": 0, "stdout": "ok\n"}]}
     runner = ReplayRunner(fixture)

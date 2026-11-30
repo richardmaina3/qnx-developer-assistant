@@ -72,6 +72,18 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
 )}
 
 
+def ssh_environment(base: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The environment ssh runs with.
+
+    Windows OpenSSH exits 255 with no output when PROGRAMDATA is missing, and an MCP client
+    may start the server with a reduced environment, so make sure it is set.
+    """
+    env = dict(os.environ if base is None else base)
+    if os.name == "nt" and not any(k.upper() == "PROGRAMDATA" for k in env):
+        env["PROGRAMDATA"] = os.path.join(env.get("SYSTEMDRIVE", "C:") + os.sep, "ProgramData")
+    return env
+
+
 def ssh_argv(alias: str, remote_command: str) -> list[str]:
     if not _ALIAS.match(alias):
         raise TemplateError("invalid ssh host alias")
@@ -93,4 +105,6 @@ async def ssh_run(
     except KeyError:
         raise TemplateError(f"unknown remote template {template!r}; known: {sorted(TEMPLATES)}") from None
     command = tpl.render(**values)
-    return await runner.run(ssh_argv(alias or target_alias(), command), stdin=stdin, timeout=timeout)
+    return await runner.run(
+        ssh_argv(alias or target_alias(), command), env=ssh_environment(), stdin=stdin, timeout=timeout
+    )
