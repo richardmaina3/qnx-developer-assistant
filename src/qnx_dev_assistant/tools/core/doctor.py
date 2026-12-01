@@ -1,9 +1,9 @@
 """qnx_doctor: diagnose the host, the SDP and the target, and say what to do next.
 
-Skeleton for Step 4: it checks the configuration, the SDP environment and ssh reachability.
-It only reads and prints; it never edits the user's SSH config or the target. Steps are
-labelled "agent" (the agent may run it, the client asks for approval) or "you" (needs a
-password or your own terminal). More checks and failure classification come in Step 5.
+It checks the configuration, the SDP environment and ssh reachability. It only reads and
+prints; it never edits the user's SSH config or the target. Steps are labelled "agent"
+(the agent may run it, the client asks for approval) or "you" (needs a password or your
+own terminal).
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ async def _check_target(ctx: ToolContext) -> dict[str, Any] | None:
     detail, _ = sanitize((result.stderr or result.stdout).strip(), 300)
     problem = "ssh to the target timed out" if result.timed_out else f"ssh to the target failed: {detail or 'no output'}"
     return _problem("target", problem, [
-        {"who": "you", "command": f"ssh {ctx.alias} \"echo ok\"", "note": "Run it in your own terminal to see the full error. Classification of common causes comes in Step 5."},
+        {"who": "you", "command": f"ssh {ctx.alias} \"echo ok\"", "note": "Run it in your own terminal to see the full error."},
     ])
 
 

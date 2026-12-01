@@ -1,6 +1,6 @@
 # Contributing a tool
 
-New tools arrive as pull requests. Please open an issue describing the use case first, and send one tool per pull request.
+New tools arrive as pull requests. Please open an issue describing the use case first (use the "Tool proposal" template), and send one tool per pull request (the pull request template has the checklist).
 
 ## What a tool is
 One module in `src/qnx_dev_assistant/tools/<toolset>/<tool>.py` that exports `SPEC`, a `ToolSpec` (see `spec.py`). The registry finds it by scanning the folder; there is no list to edit. `tools/core/doctor.py` is a complete example.

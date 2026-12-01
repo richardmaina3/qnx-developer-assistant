@@ -1,5 +1,7 @@
 # QNX Developer Assistant
 
+[![CI](https://github.com/richardmaina3/qnx-developer-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/richardmaina3/qnx-developer-assistant/actions/workflows/ci.yml)
+
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
 > **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` tool exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
@@ -34,11 +36,18 @@ Per-tool pages are generated from the tool specs in [docs/tool-reference/](docs/
 - **Python 3.11 or later.** Tested on Windows 11 with Python 3.13. Linux is supported by design; the unit tests also run in CI on Linux but the tool has not been run against a target from Linux yet.
 
 ## Install and connect
+Run these from a terminal. Installing takes about a minute.
 ```
+git clone https://github.com/richardmaina3/qnx-developer-assistant.git
+cd qnx-developer-assistant
 python -m venv <somewhere outside synced folders>
 <venv>\Scripts\python -m pip install -e ".[dev]"
 ```
-Connect it to **Claude Code** (tested with 2.1.332 on Windows) using the absolute path of that Python:
+On Linux use `<venv>/bin/python` wherever this page shows `<venv>\Scripts\python.exe`. Check the install before connecting any client (the last line should read `configuration OK`):
+```
+<venv>\Scripts\qnx-dev-assistant --check
+```
+Then connect it to **Claude Code** (tested with 2.1.332 on Windows) using the absolute path of that Python:
 ```
 claude mcp add qnx-developer-assistant -- <venv>\Scripts\python.exe -m qnx_dev_assistant
 ```
@@ -72,6 +81,23 @@ npx @modelcontextprotocol/inspector@2.5.0 --cli <venv>\Scripts\qnx-dev-assistant
 | `QNX_EXCLUDE_TOOLS` | Comma list of tool names to leave out |
 | `QNX_MAX_SAFETY` | `observe`, `build`, `deploy` (default) or `destructive`; tools above it are not registered |
 | `QNX_SDP_ROOT`, `QNX_TARGET_ALIAS` | SDP install folder; ssh host alias of the target |
+
+**Set these in your client, not in your shell.** MCP clients start the server with a reduced environment, so variables exported in your terminal do not reach it. Put them in the server's entry (tested in Claude Code and GitHub Copilot Chat), for example in the workspace `.mcp.json`:
+```json
+"qnx-developer-assistant": {
+  "type": "stdio",
+  "command": "<venv>\\Scripts\\python.exe",
+  "args": ["-m", "qnx_dev_assistant"],
+  "env": { "QNX_TARGET_ALIAS": "my-board", "QNX_SDP_ROOT": "C:\\path\\to\\qnx800" }
+}
+```
+With the Claude Code CLI: `claude mcp add qnx-developer-assistant -e QNX_TARGET_ALIAS=my-board -- <venv>\Scripts\python.exe -m qnx_dev_assistant`. With the Inspector, use a config file (`inspector.json`) and select the server:
+```json
+{ "mcpServers": { "qda": { "command": "<venv>\\Scripts\\qnx-dev-assistant.exe", "args": [], "env": { "QNX_TOOLSETS": "all" } } } }
+```
+```
+npx @modelcontextprotocol/inspector@2.5.0 --cli --config inspector.json --server qda --method tools/list
+```
 
 A bad value never fails silently: the server starts in a degraded mode that exposes only `qnx_doctor`, which names the error and the valid choices. `qnx-dev-assistant --check` and `--list-toolsets` show the same without starting the server.
 
