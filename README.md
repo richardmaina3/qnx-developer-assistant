@@ -6,6 +6,18 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent bu
 
 > **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` tool exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
+## Why this exists
+QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
+
+This project is a soft landing. One diagnostic call checks the setup and proposes fixes without changing anything. Agent-driven tools then handle the daily loop of building, deploying, running and observing, and the planned process tool explains blocked states such as `REPLY` and `RECEIVE` as the message passing they are. The use of agentic workflows is increasing, and this lowers the barrier for developers who work that way, so that more of them go on to build on QNX and join its community.
+
+It is built to grow. More common workflows can be automated by adding tools. Tools arrive by pull request under a documented contract, in toolsets, with a safety class that keeps destructive tools off by default, and with tests that replay captured real QNX output.
+
+What sets it apart:
+- Real QNX tooling only: there is no shell and no arbitrary-command tool.
+- Bad settings never fail silently.
+- Context-aware tooling: this MCP server is built to minimize its context footprint.
+
 ## Tools
 Six tools in the default `core` toolset, each calling real QNX tooling:
 
