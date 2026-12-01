@@ -16,9 +16,11 @@ NAMES = {"alice", "alicepc"}
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
+# Fake secrets are assembled at run time so the repository contains no secret-looking literal
+# (secret scanners and readers would otherwise flag these test inputs).
 @pytest.mark.parametrize("secret", [
-    "-----BEGIN OPENSSH PRIVATE KEY-----\nabc", "key sk-ant-api03-abcdefghijklmnop", "ghp_" + "a" * 30,
-    "AKIA" + "A" * 16, "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk",
+    "-----" + "BEGIN OPENSSH PRIVATE" + " KEY-----\nabc", "key sk-" + "ant-api03-" + "x" * 16, "ghp_" + "a" * 30,
+    "AKIA" + "A" * 16, "eyJ" + "a" * 12 + "." + "eyJ" + "b" * 12 + "." + "c" * 12,
 ])
 def test_secrets_are_refused_not_replaced(secret):
     with pytest.raises(scrub.ScrubError):
