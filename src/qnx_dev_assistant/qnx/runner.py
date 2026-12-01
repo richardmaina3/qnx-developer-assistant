@@ -183,9 +183,15 @@ class CommandRunner:
         finally:
             if proc.returncode is None:
                 kill_process_tree(proc.pid)
+                try:
+                    await asyncio.wait_for(proc.wait(), 5)
+                except (asyncio.TimeoutError, asyncio.CancelledError):
+                    pass
             for task in readers:
                 if not task.done():
                     task.cancel()
+            # Finish the reader tasks so the pipes and the process transport close cleanly.
+            await asyncio.gather(*readers, return_exceptions=True)
         return RunResult(
             argv=items,
             returncode=proc.returncode,

@@ -38,6 +38,8 @@ def confine_path(root: str | os.PathLike[str], candidate: str | os.PathLike[str]
     text = os.fspath(candidate)
     if not text or len(text) > _MAX_PATH or "\x00" in text:
         raise PathRejected("path is empty, too long or contains a NUL byte")
+    if os.name != "nt" and re.match(r"^[A-Za-z]:[\\/]", text):
+        raise PathRejected("Windows drive paths are not valid on this system; use a path inside the workspace")
     norm = text.replace("/", "\\")
     if norm.startswith("\\\\") or norm.lower().startswith(("\\\\?\\", "\\\\.\\")):
         raise PathRejected("UNC and device paths are not allowed; use a path inside the workspace")

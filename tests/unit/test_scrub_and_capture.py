@@ -7,7 +7,9 @@ import pytest
 
 from qnx_dev_assistant.fixtures import scrub
 from qnx_dev_assistant.fixtures.capture import capture_target
-from qnx_dev_assistant.qnx.replay import ReplayRunner
+from qnx_dev_assistant.qnx import sdp_env
+from qnx_dev_assistant.qnx.replay import RecordingRunner, ReplayRunner
+from qnx_dev_assistant.qnx.runner import CommandRunner
 from qnx_dev_assistant.qnx.ssh import ssh_argv
 
 NAMES = {"alice", "alicepc"}
@@ -79,6 +81,34 @@ def test_capture_rejects_unknown_or_parameterised_templates():
     for bad in ("deploy", "rm_everything"):
         with pytest.raises(ValueError):
             asyncio.run(capture_target(ReplayRunner({"calls": []}), [bad]))
+
+
+@pytest.mark.parametrize("path", ["/mnt/c/Users/alice/proj/a.c", "/Users/alice/Library/x", "/home/alice/.ssh/config",
+                                  "C:/Users/alice/AppData/Local/Temp/x", "c:\\users\\ALICE\\y"])
+def test_wsl_macos_linux_and_windows_profile_paths_are_scrubbed(path):
+    out = scrub.scrub_text(f"error in {path}: bad", NAMES)
+    assert "alice" not in out.lower() and "<USER>" in out
+    assert scrub.scan_text(out, NAMES) == []
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not (sdp_env.sdp_root() / ("qnxsdp-env.bat" if sys.platform == "win32" else "qnxsdp-env.sh")).is_file(),
+                    reason="no QNX SDP installed here")
+def test_real_make_output_from_a_personal_path_scrubs_clean(tmp_path):
+    """Real qcc output that echoes absolute paths under the user's profile must come out clean."""
+    runner = CommandRunner()
+    env = asyncio.run(sdp_env.capture_sdp_env(runner))
+    src = (tmp_path / "hello.c").as_posix()
+    out_bin = (tmp_path / "hello").as_posix()
+    (tmp_path / "hello.c").write_text('#include <stdio.h>\nint main(void){puts("hi");return 0;}\n')
+    (tmp_path / "Makefile").write_text(f"all:\n\tqcc -Vgcc_ntox86_64 -o {out_bin} {src}\n")
+    rec = RecordingRunner(runner, {"sdp_version": "8.0.0"})
+    result = asyncio.run(rec.run([sdp_env.find_tool(env, "make")], cwd=tmp_path, env=env, timeout=120))
+    assert result.ok, result.stderr
+    raw = json.dumps(rec.calls)
+    assert scrub.scan_text(raw), "the raw make output should contain a personal path, or this test proves nothing"
+    clean = scrub.scrub_fixture({"meta": rec.meta, "calls": rec.calls})
+    assert scrub.scan_text(json.dumps(clean)) == []
 
 
 def test_every_committed_fixture_is_clean_and_replayable():
