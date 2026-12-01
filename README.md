@@ -42,7 +42,21 @@ Connect it to **Claude Code** (tested with 2.1.332 on Windows) using the absolut
 ```
 claude mcp add qnx-developer-assistant -- <venv>\Scripts\python.exe -m qnx_dev_assistant
 ```
-A project-level `.mcp.json` works too, but Claude Code asks for approval of project servers in an interactive session first. Then ask the agent to run `qnx_doctor`. Other clients (VS Code, Cursor) are not tested yet and are not claimed.
+Or use a workspace `.mcp.json`, which Claude Code and GitHub Copilot Chat in VS Code both read:
+```json
+{
+  "mcpServers": {
+    "qnx-developer-assistant": {
+      "type": "stdio",
+      "command": "<venv>\\Scripts\\python.exe",
+      "args": ["-m", "qnx_dev_assistant"]
+    }
+  }
+}
+```
+Then ask the agent to run `qnx_doctor`. The Claude Code CLI asks for approval of project servers in an interactive session first.
+
+**Tested by the author:** Claude Code (CLI and the VS Code extension, both 2.1.332) and GitHub Copilot Chat in VS Code 1.148.0, using the workspace `.mcp.json` above: the doctor ran and returned a healthy result, and with a bad setting it returned the error and the valid values. The older `.vscode/mcp.json` format (`servers` key) was tried with Copilot Chat and the tools did not appear. Cursor and other clients are not tested and not claimed.
 
 ### Try it without an AI account
 The MCP Inspector CLI can call the tools directly (tested with Inspector 2.5.0):

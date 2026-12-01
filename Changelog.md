@@ -6,6 +6,7 @@
 - Added `qnx_doctor` (skeleton): checks configuration, SDP environment and target reachability
 - Added fixture capture and scrubbing tools, a first fixture captured from QNX 8.0.0 on QEMU, generated tool reference pages, a schema snapshot test, a token-budget estimate test and a no-shell lint
 - Added CI workflow, README with evidence table and the MCP Inspector try-out, and CONTRIBUTING
+- README records the clients tested (Claude Code CLI and VS Code extension, GitHub Copilot Chat in VS Code) and the working `.mcp.json` configuration
 - Project named QNX Developer Assistant
 - Initial project setup
 - Added `Architecture.md` (planned design) and this changelog
