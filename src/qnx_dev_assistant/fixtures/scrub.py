@@ -118,8 +118,12 @@ def scrub_fixture(fixture: Mapping[str, Any], alias: str = DEFAULT_ALIAS, max_li
         stdout, t1 = head_tail(call.get("stdout", ""), max_lines)
         stderr, t2 = head_tail(call.get("stderr", ""), max_lines)
         truncated = truncated or t1 or t2
-        calls.append({"argv": argv, "returncode": call.get("returncode"), "stdout": scrub_text(stdout),
-                      "stderr": scrub_text(stderr), "timed_out": bool(call.get("timed_out", False))})
+        entry = {"argv": argv, "returncode": call.get("returncode"), "stdout": scrub_text(stdout),
+                 "stderr": scrub_text(stderr), "timed_out": bool(call.get("timed_out", False))}
+        for key in ("scenario", "how"):
+            if key in call:
+                entry[key] = scrub_text(str(call[key]))
+        calls.append(entry)
     meta = {k: v for k, v in dict(fixture.get("meta", {})).items() if k in ALLOWED_META}
     if truncated:
         meta["truncated"] = True

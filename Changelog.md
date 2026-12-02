@@ -3,7 +3,7 @@
 ## [Unreleased]
 - Added the initial package: command runner (argument lists only, timeouts, output caps, process-tree kill), output sanitiser, validation types, fixed ssh templates and SDP environment capture
 - Added the tool registry (toolsets, exclusions, safety cap, degraded doctor-only mode), the stdio server, `--check` and `--list-toolsets`
-- Added `qnx_doctor` (skeleton): checks configuration, SDP environment and target reachability
+- Added `qnx_doctor`: checks configuration, SDP environment and version, ssh reachability, target release and the target's boot log
 - Added fixture capture and scrubbing tools, a first fixture captured from QNX 8.0.0 on QEMU, generated tool reference pages, a schema snapshot test, a token-budget estimate test and a no-shell lint
 - Added CI workflow, README with evidence table and the MCP Inspector try-out, and CONTRIBUTING
 - README records the clients tested (Claude Code CLI and VS Code extension, GitHub Copilot Chat in VS Code) and the working `.mcp.json` configuration
@@ -11,6 +11,9 @@
 - Added bug report and tool proposal issue templates and a pull request template
 - CI workflow moved to `actions/checkout@v7` and `actions/setup-python@v7`
 - `qnx_doctor` no longer mentions project-plan wording in its docstring or output
+- `qnx_doctor` names the cause of an ssh failure (MAC mismatch, no usable key, nothing listening, unknown alias) and prints the fix as steps for the user; it flags a corrupted `/data` from the boot log, a target release that differs from the SDP, and gives concrete steps for configuration errors
+- The doctor's ssh probe now logs at INFO, because the default ERROR level hides "Corrupted MAC on input"
+- `capture_fixture.py --failures` records real ssh failures induced on the host; `tests/fixtures/target-failures.json` holds them
 - Project named QNX Developer Assistant
 - Initial project setup
 - Added `Architecture.md` (planned design) and this changelog

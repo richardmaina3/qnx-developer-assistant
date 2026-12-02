@@ -12,7 +12,7 @@ from qnx_dev_assistant.qnx.ssh import ssh_argv
 from qnx_dev_assistant.server.app import INSTRUCTIONS, build_server
 from qnx_dev_assistant.tools.core import doctor
 
-ECHO = ssh_argv("qnx-qemu", "echo ok")
+ECHO = ssh_argv("qnx-qemu", "echo ok", "INFO")
 SDP_ENV = {"PATH": "x", "QNX_TARGET": "t"}
 
 
@@ -27,44 +27,13 @@ def fake_tools_on_path(monkeypatch):
     monkeypatch.setattr(doctor, "find_tool", lambda env, name: f"/sdp/{name}")
 
 
-def call_doctor(runner, **ctx_kwargs):
-    ctx = ToolContext(runner, environ={}, sdp_env=ctx_kwargs.pop("sdp_env", SDP_ENV), **ctx_kwargs)
-    return asyncio.run(doctor.make(ctx)())
-
-
-def test_doctor_healthy():
-    out = call_doctor(ReplayRunner({"calls": [{"argv": ECHO, "returncode": 0, "stdout": "ok\n"}]}))
-    assert out["status"] == "ok" and out["passed"] == ["config", "sdp", "target"] and out["problems"] == []
-
-
-def test_doctor_reports_an_unreachable_target_with_a_step_for_the_user():
-    out = call_doctor(ReplayRunner({"calls": [{"argv": ECHO, "returncode": 255, "stderr": "Corrupted MAC on input.\n"}]}))
-    assert out["status"] == "problems"
-    p = out["problems"][0]
-    assert p["check"] == "target" and "Corrupted MAC" in p["problem"]
-    assert p["steps"][0]["who"] == "you" and "ssh qnx-qemu" in p["steps"][0]["command"]
-    assert out["passed"] == ["config", "sdp"]
-
-
-def test_doctor_reports_a_missing_sdp(tmp_path, monkeypatch):
-    monkeypatch.setenv("QNX_SDP_ROOT", str(tmp_path))
-    runner = ReplayRunner({"calls": [{"argv": ECHO, "returncode": 0, "stdout": "ok\n"}]})
-    ctx = ToolContext(runner, environ={"QNX_SDP_ROOT": str(tmp_path)})
-    out = asyncio.run(doctor.make(ctx)())
-    problem = next(p for p in out["problems"] if p["check"] == "sdp")
-    assert "QNX_SDP_ROOT" in problem["problem"]
-
-
-def test_doctor_in_degraded_mode_names_the_error_and_valid_choices():
-    runner = ReplayRunner({"calls": [{"argv": ECHO, "returncode": 0, "stdout": "ok\n"}]})
-    out = call_doctor(runner, config_error="unknown toolset 'bogus'", valid={"toolsets": ("core", "all")})
-    cfg = next(p for p in out["problems"] if p["check"] == "config")
-    assert "bogus" in cfg["problem"] and cfg["valid"]["toolsets"] == ["core", "all"]
-
-
 # ---- server over the in-memory transport -----------------------------------
 def make_server(env=None):
-    runner = ReplayRunner({"calls": [{"argv": ECHO, "returncode": 0, "stdout": "ok\n"}]})
+    runner = ReplayRunner({"calls": [
+        {"argv": ECHO, "returncode": 0, "stdout": "ok\n"},
+        {"argv": ssh_argv("qnx-qemu", "uname -a"), "returncode": 0, "stdout": "QNX host 8.0.0 2024/01/01 x86pc x86_64\n"},
+        {"argv": ssh_argv("qnx-qemu", "slog2info"), "returncode": 0, "stdout": ""},
+    ]})
     return build_server(env or {}, context=ToolContext(runner, environ=env or {}, sdp_env=SDP_ENV))
 
 

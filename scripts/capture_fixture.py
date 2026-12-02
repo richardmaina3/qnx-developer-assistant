@@ -15,7 +15,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-from qnx_dev_assistant.fixtures.capture import DEFAULT_TEMPLATES, capture_target, write_fixture
+from qnx_dev_assistant.fixtures.capture import DEFAULT_TEMPLATES, capture_failures, capture_target, write_fixture
 from qnx_dev_assistant.fixtures.scrub import ScrubError
 from qnx_dev_assistant.qnx.runner import CommandRunner
 
@@ -27,9 +27,15 @@ def main() -> int:
     parser.add_argument("name", help="fixture name, written to tests/fixtures/<name>.json")
     parser.add_argument("--templates", nargs="+", default=list(DEFAULT_TEMPLATES), help="ssh templates to run")
     parser.add_argument("--max-lines", type=int, default=200, help="keep at most this many lines per stream")
+    parser.add_argument("--failures", action="store_true",
+                        help="instead record the ssh failures that can be induced on the host (wrong MAC, no key, "
+                             "nothing listening, unknown alias); the target is not changed")
     args = parser.parse_args()
     try:
-        fixture = asyncio.run(capture_target(CommandRunner(), args.templates, max_lines=args.max_lines))
+        if args.failures:
+            fixture = asyncio.run(capture_failures(CommandRunner(), max_lines=args.max_lines))
+        else:
+            fixture = asyncio.run(capture_target(CommandRunner(), args.templates, max_lines=args.max_lines))
     except (ScrubError, ValueError) as exc:
         print(f"not written: {exc}", file=sys.stderr)
         return 1

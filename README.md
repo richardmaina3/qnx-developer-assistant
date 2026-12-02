@@ -23,7 +23,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 
 | Tool | Status | Calls | Purpose |
 |---|---|---|---|
-| `qnx_doctor` | built (skeleton) | SDP environment, `qcc`, `make`, `ssh` | Diagnose the host, SDP and target; print labelled fix commands, never change anything |
+| `qnx_doctor` | built | SDP environment, `qcc`, `make`, `ssh`, `uname`, `slog2info` | Diagnose the host, SDP and target; name the cause and print fix steps, never change anything |
 | `qnx_build` | planned | `make`, `qcc` | Build for x86_64 or aarch64le with a compact error summary |
 | `qnx_run` | planned | `ssh`, `chmod`, the built binary | Deploy to the target, run, return output and exit code |
 | `qnx_processes` | planned | `pidin` | List processes and explain QNX thread states |
@@ -123,7 +123,7 @@ Tests that need a real SDP skip themselves when none is installed.
 ## Evidence of QNX use
 | Tool | Code | QNX commands | Real captured output |
 |---|---|---|---|
-| `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py), [`qnx/sdp_env.py`](src/qnx_dev_assistant/qnx/sdp_env.py), [`qnx/ssh.py`](src/qnx_dev_assistant/qnx/ssh.py) | `qnxsdp-env` then `qcc`, `make`; `ssh` to the target | [`tests/fixtures/target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX qemu-qnx800-x86_64 8.0.0 ... x86pc x86_64`, plus `pidin`, `slog2info`, `df`, `mount` |
+| `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
 
 More rows are added as tools are built.
 

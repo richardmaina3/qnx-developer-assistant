@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "tool": "capture_fixture",
+    "captured": "2026-12-02",
+    "note": "ssh failures induced on the host with Windows OpenSSH; see each call's scenario and how",
+    "sdp_version": "8.0.0",
+    "target_os": "QNX"
+  },
+  "calls": [
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=INFO",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "echo ok"
+      ],
+      "returncode": 255,
+      "stdout": "",
+      "stderr": "Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.\r\nCorrupted MAC on input.\r\nssh_dispatch_run_fatal: Connection to 127.0.0.1 port 2222: message authentication code incorrect\r\n",
+      "timed_out": false,
+      "scenario": "mac_mismatch",
+      "how": "MAC list set to one that fails against the QNX 8.0 sshd (the Windows OpenSSH default)"
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=INFO",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "echo ok"
+      ],
+      "returncode": 255,
+      "stdout": "",
+      "stderr": "Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.\r\nroot@127.0.0.1: Permission denied (publickey,keyboard-interactive).\r\n",
+      "timed_out": false,
+      "scenario": "no_usable_key",
+      "how": "public-key authentication switched off, so the target sees no usable key"
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=INFO",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "echo ok"
+      ],
+      "returncode": 255,
+      "stdout": "",
+      "stderr": "banner exchange: Connection to UNKNOWN port -1: Connection refused\r\n",
+      "timed_out": false,
+      "scenario": "target_unreachable",
+      "how": "connecting to a port where nothing listens, as when QEMU is not running"
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=INFO",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "echo ok"
+      ],
+      "returncode": 255,
+      "stdout": "",
+      "stderr": "ssh: Could not resolve hostname qnx-no-such-alias: No such host is known. \r\n",
+      "timed_out": false,
+      "scenario": "unknown_alias",
+      "how": "an alias that is not defined in the SSH config"
+    }
+  ]
+}

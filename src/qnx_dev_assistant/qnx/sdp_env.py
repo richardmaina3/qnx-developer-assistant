@@ -10,6 +10,7 @@ other tools run directly through the command runner.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import Mapping
@@ -69,3 +70,19 @@ def find_tool(env: Mapping[str, str], name: str) -> str | None:
     """Locate a tool such as ``qcc`` or ``make`` on the captured SDP PATH."""
     path = env.get("PATH") or env.get("Path")
     return shutil.which(name, path=path)
+
+
+def sdp_version(env: Mapping[str, str]) -> str | None:
+    """The SDP release (such as ``8.0``) from the version header under ``QNX_TARGET``."""
+    target = env.get("QNX_TARGET")
+    if not target:
+        return None
+    try:
+        text = (Path(target) / "usr" / "include" / "sys" / "nto_version.h").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = re.search(r"#define\s+_NTO_VERSION\s+(\d+)", text)
+    if not match:
+        return None
+    number = int(match.group(1))  # the release times 100, for example 800 for 8.0
+    return f"{number // 100}.{number % 100 // 10}"

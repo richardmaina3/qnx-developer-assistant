@@ -6,7 +6,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Check the QNX setup (SDP install, ssh key and alias, target reachable) and say what to fix. Run it first, and whenever a QNX tool fails. Reads only; prints fix commands, never changes anything.",
+    "description": "Check the QNX setup (SDP install and version, ssh key and alias, target reachable, target /data healthy) and say what to fix. Run it first, and whenever a QNX tool fails. Reads only; prints fix commands, never changes anything.",
     "inputSchema": {
       "properties": {},
       "title": "qnx_doctorArguments",

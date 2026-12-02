@@ -84,10 +84,18 @@ def ssh_environment(base: Mapping[str, str] | None = None) -> dict[str, str]:
     return env
 
 
-def ssh_argv(alias: str, remote_command: str) -> list[str]:
+_LOG_LEVELS = ("ERROR", "INFO")
+
+
+def ssh_argv(alias: str, remote_command: str, log_level: str = "ERROR") -> list[str]:
+    """The ssh command line. ``INFO`` keeps connection errors such as "Corrupted MAC on input",
+    which ``ERROR`` hides; the doctor uses it, other tools keep the quieter default."""
     if not _ALIAS.match(alias):
         raise TemplateError("invalid ssh host alias")
-    return ["ssh", *SSH_OPTIONS, alias, remote_command]
+    if log_level not in _LOG_LEVELS:
+        raise TemplateError(f"log_level must be one of {_LOG_LEVELS}")
+    options = SSH_OPTIONS if log_level == "ERROR" else tuple(f"LogLevel={log_level}" if o == "LogLevel=ERROR" else o for o in SSH_OPTIONS)
+    return ["ssh", *options, alias, remote_command]
 
 
 async def ssh_run(
@@ -97,6 +105,7 @@ async def ssh_run(
     alias: str | None = None,
     stdin: bytes | None = None,
     timeout: float = 30.0,
+    log_level: str = "ERROR",
     **values: str,
 ) -> RunResult:
     """Run one fixed template on the target and return the result."""
@@ -106,5 +115,14 @@ async def ssh_run(
         raise TemplateError(f"unknown remote template {template!r}; known: {sorted(TEMPLATES)}") from None
     command = tpl.render(**values)
     return await runner.run(
-        ssh_argv(alias or target_alias(), command), env=ssh_environment(), stdin=stdin, timeout=timeout
+        ssh_argv(alias or target_alias(), command, log_level), env=ssh_environment(), stdin=stdin, timeout=timeout
     )
+
+
+_OS_VERSION = re.compile(r"^QNX\s+\S+\s+(\d+\.\d+\.\d+)\b")
+
+
+def target_os_version(uname_output: str) -> str | None:
+    """The QNX version in ``uname -a`` output from the target, such as ``8.0.0``."""
+    match = _OS_VERSION.match(uname_output.strip())
+    return match.group(1) if match else None
