@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+- Added `qnx_build`: builds a QNX project with the SDP's `make` and `qcc` for x86_64 and aarch64le (one `make` per architecture), returning the binaries or the first errors with file and line, with identical messages listed once; refuses folders outside the workspace; stops a build that runs too long and ends the whole `make` and compiler tree
+- Added a data-driven explanation lookup (`explanations/build.json`): `qnx_build` explains `sys/epoll.h`, `linux/` headers, `-lpthread`, `-lrt` and `-ldl` (which do not exist on QNX), a missing `<name>.use` file and undefined references; a test replays every entry against the real captured message it cites
+- `capture_fixture.py --build <project>` runs `qnx_build` on a copy of a real project for each scenario and records what `make` and `qcc` print; `tests/fixtures/build-scenarios.json` holds the result
+- The generated tool reference shows the type of optional parameters
 - Added the initial package: command runner (argument lists only, timeouts, output caps, process-tree kill), output sanitiser, validation types, fixed ssh templates and SDP environment capture
 - Added the tool registry (toolsets, exclusions, safety cap, degraded doctor-only mode), the stdio server, `--check` and `--list-toolsets`
 - Added `qnx_doctor`: checks configuration, SDP environment and version, ssh reachability, target release and the target's boot log

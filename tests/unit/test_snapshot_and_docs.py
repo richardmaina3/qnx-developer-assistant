@@ -26,3 +26,10 @@ def test_generated_tool_reference_is_up_to_date():
 def test_every_tool_page_names_the_qnx_tooling():
     for name, text in render_all().items():
         assert "QNX tooling it calls" in text and "Success metric" in text, name
+
+
+def test_an_optional_enum_parameter_shows_its_values_in_the_reference():
+    from qnx_dev_assistant.docsgen import render_all
+
+    row = next(line for line in render_all()["qnx_build.md"].splitlines() if line.startswith("| `arch`"))
+    assert "`x86_64` or `aarch64le`" in row and "One architecture" in row

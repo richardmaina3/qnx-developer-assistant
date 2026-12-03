@@ -4,6 +4,52 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Build a QNX project with the SDP's make and qcc, for x86_64 (the QEMU target) and aarch64le. Returns the built binaries, or the first errors with file and line and a plain-language QNX hint. The project folder must be inside the workspace.",
+    "inputSchema": {
+      "properties": {
+        "arch": {
+          "anyOf": [
+            {
+              "enum": [
+                "x86_64",
+                "aarch64le"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One architecture; default: every one the project has",
+          "title": "Arch"
+        },
+        "clean": {
+          "default": false,
+          "description": "Run make clean first",
+          "title": "Clean",
+          "type": "boolean"
+        },
+        "project": {
+          "default": ".",
+          "description": "Folder with the project Makefile, inside the workspace",
+          "maxLength": 300,
+          "title": "Project",
+          "type": "string"
+        }
+      },
+      "title": "qnx_buildArguments",
+      "type": "object"
+    },
+    "name": "qnx_build"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
       "readOnlyHint": true
     },
     "description": "Check the QNX setup (SDP install and version, ssh key and alias, target reachable, target /data healthy) and say what to fix. Run it first, and whenever a QNX tool fails. Reads only; prints fix commands, never changes anything.",

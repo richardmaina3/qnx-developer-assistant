@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` tool exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` and `qnx_build` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
 ## Why this exists
 QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
@@ -24,7 +24,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 | Tool | Status | Calls | Purpose |
 |---|---|---|---|
 | `qnx_doctor` | built | SDP environment, `qcc`, `make`, `ssh`, `uname`, `slog2info` | Diagnose the host, SDP and target; name the cause and print fix steps, never change anything |
-| `qnx_build` | planned | `make`, `qcc` | Build for x86_64 or aarch64le with a compact error summary |
+| `qnx_build` | built | SDP environment, `make`, `qcc` | Build for x86_64 and aarch64le; return the binaries, or the first errors with file and line and a QNX hint |
 | `qnx_run` | planned | `ssh`, `chmod`, the built binary | Deploy to the target, run, return output and exit code |
 | `qnx_processes` | planned | `pidin` | List processes and explain QNX thread states |
 | `qnx_logs` | planned | `slog2info` | Filtered log triage |
@@ -124,6 +124,8 @@ Tests that need a real SDP skip themselves when none is installed.
 | Tool | Code | QNX commands | Real captured output |
 |---|---|---|---|
 | `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
+
+| `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output, including errors that only happen on QNX |
 
 More rows are added as tools are built.
 

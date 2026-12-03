@@ -16,9 +16,11 @@ def _params(schema: dict[str, Any]) -> str:
     required = set(schema.get("required") or [])
     rows = ["| Name | Type | Required | Description |", "|---|---|---|---|"]
     for name, p in props.items():
-        kind = p.get("type", "")
-        if "enum" in p:
-            kind = " or ".join(f"`{v}`" for v in p["enum"])
+        # An optional parameter is {"anyOf": [<type>, {"type": "null"}]}: show the type itself.
+        inner = next((o for o in p.get("anyOf", []) if o.get("type") != "null"), p)
+        kind = inner.get("type", "")
+        if "enum" in inner:
+            kind = " or ".join(f"`{v}`" for v in inner["enum"])
         rows.append(f"| `{name}` | {kind} | {'yes' if name in required else 'no'} | {p.get('description', '')} |")
     return "\n".join(rows) + "\n"
 

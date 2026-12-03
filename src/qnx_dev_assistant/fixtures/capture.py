@@ -5,6 +5,9 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import shutil
+import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -75,6 +78,115 @@ async def capture_failures(runner: Runner, alias: str | None = None, max_lines: 
         await rec.run(argv, env=ssh_environment(), timeout=30)
         calls.append({**rec.calls[0], "argv": ssh_argv(alias, "echo ok", "INFO"), "scenario": name, "how": how})
     return scrub_fixture({"meta": rec.meta, "calls": calls}, alias=alias, max_lines=max_lines)
+
+
+@dataclass(frozen=True)
+class BuildScenario:
+    how: str
+    source: str | None = None       # replaces the project's only .c file
+    common_mk: str | None = None    # added to common.mk just before it includes qtargets.mk (which must come last)
+    prebuild: bool = False          # build once, unrecorded, so the recorded build finds nothing to do
+    clean: bool = False
+    remove: str | None = None       # glob of files to delete from the copy
+
+
+_HELLO = '#include <stdio.h>\nint main(void) {\n    printf("Hello QNX!\\n");\n    return 0;\n}\n'
+BUILD_SCENARIOS: dict[str, BuildScenario] = {
+    "clean_build": BuildScenario("the project built from nothing, for every architecture it has", _HELLO),
+    "up_to_date": BuildScenario("the project built a second time with no change", _HELLO, prebuild=True),
+    "clean_rebuild": BuildScenario("make clean, then a full build", _HELLO, prebuild=True, clean=True),
+    "compile_error": BuildScenario(
+        "an undeclared variable and a missing semicolon",
+        '#include <stdio.h>\nint main(void) {\n    int x = undefined_thing;\n    return 0\n}\n'),
+    "warning_only": BuildScenario(
+        "an unused variable: warns, still builds",
+        '#include <stdio.h>\nint main(void) {\n    int unused_variable;\n    printf("hi\\n");\n    return 0;\n}\n'),
+    "link_error": BuildScenario(
+        "a function that is declared and called but defined nowhere",
+        'void missing_fn(void);\nint main(void) {\n    missing_fn();\n    return 0;\n}\n'),
+    "missing_epoll_header": BuildScenario(
+        "a Linux habit: #include <sys/epoll.h>",
+        '#include <sys/epoll.h>\nint main(void) {\n    return 0;\n}\n'),
+    "linux_header": BuildScenario(
+        "a Linux habit: #include <linux/limits.h>",
+        '#include <linux/limits.h>\nint main(void) {\n    return 0;\n}\n'),
+    "missing_use_file": BuildScenario("the project's .use file deleted", _HELLO, remove="*.use"),
+    "linux_only_library": BuildScenario(
+        "a Linux habit: LIBS+=pthread in common.mk", _HELLO, common_mk="LIBS+=pthread\n"),
+    "linux_only_flag": BuildScenario(
+        "a Linux habit: LDFLAGS+=-lpthread in common.mk", _HELLO, common_mk="LDFLAGS+=-lpthread\n"),
+}
+_NOT_COPIED = shutil.ignore_patterns(".vscode", ".git")
+
+
+def _fresh_copy(source: Path, dest: Path) -> None:
+    """Copy a QNX project without its build products (their dependency files name the old folder)."""
+    shutil.copytree(source, dest, ignore=_NOT_COPIED)
+    for makefile in dest.glob("nto/*/*/Makefile"):
+        for item in makefile.parent.iterdir():
+            if item.is_file() and item.name != "Makefile":
+                item.unlink()
+
+
+def _text_swap(value: str, replacements: dict[str, str]) -> str:
+    for old, new in replacements.items():
+        value = value.replace(old, new)
+    return value
+
+
+async def capture_build(runner: Runner, project: str | Path, max_lines: int = 200) -> dict[str, Any]:
+    """Run qnx_build on a copy of a real project, once per scenario, and record what make and qcc say.
+
+    The project's folder becomes ``<PROJECT>`` and make's path becomes ``make``, so a test can
+    replay the calls in any folder. Raw output is scrubbed and verified before it is returned.
+    """
+    from ..context import ToolContext
+    from ..qnx.sdp_env import capture_sdp_env, find_tool, sdp_version
+    from ..tools.core import build
+
+    source = Path(project).resolve()
+    if not (source / "Makefile").is_file() or not (source / "nto").is_dir():
+        raise ValueError(f"{source} is not a QNX recursive-make project (needs a Makefile and an nto/ folder)")
+    env = await capture_sdp_env(runner)
+    make_exe = find_tool(env, "make")
+    meta: dict[str, Any] = {"tool": "capture_fixture", "captured": datetime.date.today().isoformat(),
+                            "note": "qnx_build run on a copy of a real project; see each call's scenario and how"}
+    if version := sdp_version(env):
+        meta["sdp_version"] = version
+    calls: list[dict[str, Any]] = []
+    for name, scenario in BUILD_SCENARIOS.items():
+        with tempfile.TemporaryDirectory(prefix="qda-build-") as tmp:
+            work = Path(tmp) / "project"
+            _fresh_copy(source, work)
+            if scenario.source is not None:
+                (next(work.glob("*.c"))).write_text(scenario.source, encoding="utf-8")
+            if scenario.remove:
+                for gone in work.glob(scenario.remove):
+                    gone.unlink()
+            if scenario.common_mk:
+                common = work / "common.mk"
+                lines = common.read_text(encoding="utf-8").splitlines(keepends=True)
+                last = next(i for i, ln in enumerate(lines) if "qtargets.mk" in ln)
+                lines.insert(last, scenario.common_mk)
+                common.write_text("".join(lines), encoding="utf-8")
+            ctx = ToolContext(runner, workspace=Path(tmp), sdp_env=env)
+            if scenario.prebuild:
+                await build.make(ctx)("project")
+            rec = RecordingRunner(runner)
+            await build.make(ToolContext(rec, workspace=Path(tmp), sdp_env=env))("project", clean=scenario.clean)
+            root = work.resolve()
+            swaps = {str(root): "<PROJECT>", root.as_posix(): "<PROJECT>"}
+            for call in rec.calls:
+                calls.append({
+                    "argv": ["make" if a == make_exe else _text_swap(a, swaps) for a in call["argv"]],
+                    "returncode": call["returncode"],
+                    "stdout": _text_swap(call["stdout"], swaps),
+                    "stderr": _text_swap(call["stderr"], swaps),
+                    "timed_out": call["timed_out"],
+                    "scenario": name,
+                    "how": scenario.how,
+                })
+    return scrub_fixture({"meta": meta, "calls": calls}, max_lines=max_lines)
 
 
 def write_fixture(fixture: dict[str, Any], path: str | Path) -> Path:

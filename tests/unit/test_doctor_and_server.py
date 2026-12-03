@@ -37,7 +37,7 @@ def make_server(env=None):
     return build_server(env or {}, context=ToolContext(runner, environ=env or {}, sdp_env=SDP_ENV))
 
 
-def test_server_lists_the_doctor_with_explicit_annotations_and_instructions():
+def test_server_lists_the_tools_with_explicit_annotations_and_instructions():
     server, registry = make_server()
     assert not registry.degraded
 
@@ -48,9 +48,11 @@ def test_server_lists_the_doctor_with_explicit_annotations_and_instructions():
 
     instructions, tools, data = asyncio.run(go())
     assert instructions == INSTRUCTIONS and len(INSTRUCTIONS) < 2000
-    assert [t.name for t in tools] == ["qnx_doctor"]
-    a = tools[0].annotations
-    assert a.read_only_hint is True and a.destructive_hint is False and a.open_world_hint is False
+    assert [t.name for t in tools] == ["qnx_build", "qnx_doctor"]
+    by_name = {t.name: t.annotations for t in tools}
+    doctor_hints, build_hints = by_name["qnx_doctor"], by_name["qnx_build"]
+    assert doctor_hints.read_only_hint is True and doctor_hints.destructive_hint is False and doctor_hints.open_world_hint is False
+    assert build_hints.read_only_hint is False and build_hints.destructive_hint is False and build_hints.open_world_hint is False
     assert data["status"] == "ok"
 
 
@@ -80,7 +82,7 @@ def test_real_stdio_server_lists_tools_and_keeps_stdout_clean():
         async with Client(stdio_params()) as c:
             return [t.name for t in (await c.list_tools()).tools]
 
-    assert asyncio.run(go()) == ["qnx_doctor"]
+    assert asyncio.run(go()) == ["qnx_build", "qnx_doctor"]
 
 
 def test_real_stdio_server_in_degraded_mode_still_connects():

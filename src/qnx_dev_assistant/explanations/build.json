@@ -1,0 +1,44 @@
+[
+  {
+    "id": "no-epoll",
+    "pattern": "sys/epoll\\.h: No such file",
+    "cause": "QNX has no epoll: sys/epoll.h is not in the SDP.",
+    "next": "Wait for events with poll() or select() instead.",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "missing_epoll_header"}
+  },
+  {
+    "id": "linux-header",
+    "pattern": "fatal error: (linux/[\\w./-]+): No such file",
+    "cause": "\\1 is a Linux kernel header; QNX does not provide linux/ headers.",
+    "next": "Use the POSIX header for the same thing (for example limits.h) or remove the Linux-specific code.",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "linux_header"}
+  },
+  {
+    "id": "linux-only-library",
+    "pattern": "No rule to make target '(?:[^']*/)?lib(pthread|rt|dl)\\.a'",
+    "cause": "QNX has no lib\\1: its functions are part of libc, which every program already links.",
+    "next": "Remove \\1 from LIBS in common.mk.",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "linux_only_library"}
+  },
+  {
+    "id": "linux-only-library-flag",
+    "pattern": "cannot find -l(pthread|rt|dl)\\b",
+    "cause": "QNX has no lib\\1: its functions are part of libc, which every program already links.",
+    "next": "Remove -l\\1 from your link flags (LDFLAGS in common.mk).",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "linux_only_flag"}
+  },
+  {
+    "id": "missing-use-file",
+    "pattern": "No rule to make target '(?:[^']*/)?([\\w.-]+\\.use)'",
+    "cause": "QNX's makefiles need \\1, the usage message of the program, next to the source, and it is missing.",
+    "next": "Create \\1 in the project folder: a text file with a one-line description of the program.",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "missing_use_file"}
+  },
+  {
+    "id": "undefined-reference",
+    "pattern": "undefined reference to [`']([^'`]+)'",
+    "cause": "The linker found no definition of \\1.",
+    "next": "Check the source file that defines it is in the project. For a system library, add its name to LIBS in common.mk (for example LIBS+=socket).",
+    "evidence": {"fixture": "build-scenarios.json", "scenario": "link_error"}
+  }
+]

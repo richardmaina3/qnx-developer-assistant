@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "tool": "capture_fixture",
+    "captured": "2026-12-03",
+    "note": "qnx_build run on a copy of a real project; see each call's scenario and how",
+    "sdp_version": "8.0"
+  },
+  "calls": [
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64      -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/x86_64/o/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_build",
+      "how": "the project built from nothing, for every architecture it has"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory      -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/aarch64/o-le/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_build",
+      "how": "the project built from nothing, for every architecture it has"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE[1]: Nothing to be done for 'first'.\r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "up_to_date",
+      "how": "the project built a second time with no change"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE[1]: Nothing to be done for 'first'.\r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "up_to_date",
+      "how": "the project built a second time with no change"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64",
+        "clean"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile clean\r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  -r helloWorld  *.pinfo *.o *.err *.map mapfile *.sym *.i *.dep  *.gcno *.gcda  \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_rebuild",
+      "how": "make clean, then a full build"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64      -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/x86_64/o/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_rebuild",
+      "how": "make clean, then a full build"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64",
+        "clean"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile clean\r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  -r helloWorld  *.pinfo *.o *.err *.map mapfile *.sym *.i *.dep  *.gcno *.gcda  \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_rebuild",
+      "how": "make clean, then a full build"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory      -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/aarch64/o-le/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "clean_rebuild",
+      "how": "make clean, then a full build"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c: In function 'main':\n<PROJECT>/helloWorld.c:3:13: error: 'undefined_thing' undeclared (first use in this function)\n    3 |     int x = undefined_thing;\n      |             ^~~~~~~~~~~~~~~\n<PROJECT>/helloWorld.c:3:13: note: each undeclared identifier is reported only once for each function it appears in\n<PROJECT>/helloWorld.c:4:13: error: expected ';' before '}' token\n    4 |     return 0\n      |             ^\n      |             ;\n    5 | }\n      | ~            \n<PROJECT>/helloWorld.c:3:9: warning: unused variable 'x' [-Wunused-variable]\n    3 |     int x = undefined_thing;\n      |         ^\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "compile_error",
+      "how": "an undeclared variable and a missing semicolon"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c: In function 'main':\n<PROJECT>/helloWorld.c:3:13: error: 'undefined_thing' undeclared (first use in this function)\n    3 |     int x = undefined_thing;\n      |             ^~~~~~~~~~~~~~~\n<PROJECT>/helloWorld.c:3:13: note: each undeclared identifier is reported only once for each function it appears in\n<PROJECT>/helloWorld.c:4:13: error: expected ';' before '}' token\n    4 |     return 0\n      |             ^\n      |             ;\n    5 | }\n      | ~            \n<PROJECT>/helloWorld.c:3:9: warning: unused variable 'x' [-Wunused-variable]\n    3 |     int x = undefined_thing;\n      |         ^\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "compile_error",
+      "how": "an undeclared variable and a missing semicolon"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64      -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/x86_64/o/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c: In function 'main':\n<PROJECT>/helloWorld.c:3:9: warning: unused variable 'unused_variable' [-Wunused-variable]\n    3 |     int unused_variable;\n      |         ^~~~~~~~~~~~~~~\n",
+      "timed_out": false,
+      "scenario": "warning_only",
+      "how": "an unused variable: warns, still builds"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory      -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/aarch64/o-le/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c: In function 'main':\n<PROJECT>/helloWorld.c:3:9: warning: unused variable 'unused_variable' [-Wunused-variable]\n    3 |     int unused_variable;\n      |         ^~~~~~~~~~~~~~~\n",
+      "timed_out": false,
+      "scenario": "warning_only",
+      "how": "an unused variable: warns, still builds"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64      -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\x86_64-pc-nto-qnx8.0.0-ld: helloWorld.o: in function `main':\r\nhelloWorld.c:(.text.startup+0x5): undefined reference to `missing_fn'\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/x86_64/o/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "link_error",
+      "how": "a function that is declared and called but defined nowhere"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory      -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\aarch64-unknown-nto-qnx8.0.0-ld: helloWorld.o: in function `main':\r\nhelloWorld.c:(.text.startup+0x8): undefined reference to `missing_fn'\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/aarch64/o-le/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "link_error",
+      "how": "a function that is declared and called but defined nowhere"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c:1:10: fatal error: sys/epoll.h: No such file or directory\n    1 | #include <sys/epoll.h>\n      |          ^~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "missing_epoll_header",
+      "how": "a Linux habit: #include <sys/epoll.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c:1:10: fatal error: sys/epoll.h: No such file or directory\n    1 | #include <sys/epoll.h>\n      |          ^~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "missing_epoll_header",
+      "how": "a Linux habit: #include <sys/epoll.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c:1:10: fatal error: linux/limits.h: No such file or directory\n    1 | #include <linux/limits.h>\n      |          ^~~~~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_header",
+      "how": "a Linux habit: #include <linux/limits.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.c:1:10: fatal error: linux/limits.h: No such file or directory\n    1 | #include <linux/limits.h>\n      |          ^~~~~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1 caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:69: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_header",
+      "how": "a Linux habit: #include <linux/limits.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "make.EXE[1]: *** No rule to make target '<PROJECT>/helloWorld.use', needed by '<PROJECT>/nto/x86_64/o/helloWorld'.  Stop.\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "missing_use_file",
+      "how": "the project's .use file deleted"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "make.EXE[1]: *** No rule to make target '<PROJECT>/helloWorld.use', needed by '<PROJECT>/nto/aarch64/o-le/helloWorld'.  Stop.\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "missing_use_file",
+      "how": "the project's .use file deleted"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "make.EXE[1]: *** No rule to make target 'libpthread.a', needed by '<PROJECT>/nto/x86_64/o/helloWorld'.  Stop.\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_only_library",
+      "how": "a Linux habit: LIBS+=pthread in common.mk"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "make.EXE[1]: *** No rule to make target 'libpthread.a', needed by '<PROJECT>/nto/aarch64/o-le/helloWorld'.  Stop.\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_only_library",
+      "how": "a Linux habit: LIBS+=pthread in common.mk"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64     -lpthread -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\x86_64-pc-nto-qnx8.0.0-ld: cannot find -lpthread: No such file or directory\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/x86_64/o/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_only_flag",
+      "how": "a Linux habit: LDFLAGS+=-lpthread in common.mk"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.c \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory     -lpthread -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\aarch64-unknown-nto-qnx8.0.0-ld: cannot find -lpthread: No such file or directory\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/aarch64/o-le/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "linux_only_flag",
+      "how": "a Linux habit: LDFLAGS+=-lpthread in common.mk"
+    }
+  ]
+}
