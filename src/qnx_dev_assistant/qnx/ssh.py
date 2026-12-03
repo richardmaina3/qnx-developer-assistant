@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import shlex
+import tempfile
 from dataclasses import dataclass
 from typing import Mapping
 
@@ -114,8 +115,12 @@ async def ssh_run(
     except KeyError:
         raise TemplateError(f"unknown remote template {template!r}; known: {sorted(TEMPLATES)}") from None
     command = tpl.render(**values)
+    # ssh runs from the temporary folder: a Git-for-Windows ssh treats the Windows-style
+    # "UserKnownHostsFile NUL" as a file name and would write a file called NUL into the
+    # server's working folder, which is usually the user's project.
     return await runner.run(
-        ssh_argv(alias or target_alias(), command, log_level), env=ssh_environment(), stdin=stdin, timeout=timeout
+        ssh_argv(alias or target_alias(), command, log_level), env=ssh_environment(), stdin=stdin, timeout=timeout,
+        cwd=tempfile.gettempdir(),
     )
 
 

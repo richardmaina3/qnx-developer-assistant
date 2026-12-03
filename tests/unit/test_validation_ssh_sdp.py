@@ -138,3 +138,18 @@ def test_capture_real_sdp_environment():
     assert "QNX_TARGET" in env and "QNX_HOST" in env
     assert sdp_env.find_tool(env, "qcc"), "qcc not found on the captured PATH"
     assert sdp_env.find_tool(env, "make"), "make not found on the captured PATH"
+
+
+def test_ssh_runs_from_the_temporary_folder_not_the_users_project():
+    import asyncio
+    import tempfile
+    from qnx_dev_assistant.qnx.runner import RunResult
+
+    class Capture:
+        async def run(self, argv, **kwargs):
+            self.kwargs = kwargs
+            return RunResult(tuple(argv), 0, "ok", "", 0.0)
+
+    runner = Capture()
+    asyncio.run(ssh.ssh_run(runner, "echo_ok", alias="qnx-qemu"))
+    assert runner.kwargs["cwd"] == tempfile.gettempdir()

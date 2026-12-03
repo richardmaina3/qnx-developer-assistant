@@ -14,6 +14,7 @@
 - `qnx_doctor` names the cause of an ssh failure (MAC mismatch, no usable key, nothing listening, unknown alias) and prints the fix as steps for the user; it flags a corrupted `/data` from the boot log, a target release that differs from the SDP, and gives concrete steps for configuration errors
 - The doctor's ssh probe now logs at INFO, because the default ERROR level hides "Corrupted MAC on input"
 - `capture_fixture.py --failures` records real ssh failures induced on the host; `tests/fixtures/target-failures.json` holds them
+- ssh now runs from the temporary folder: with Git for Windows' ssh and a `UserKnownHostsFile NUL` line in the SSH config, ssh wrote a file named `NUL` into the server's working folder
 - Project named QNX Developer Assistant
 - Initial project setup
 - Added `Architecture.md` (planned design) and this changelog
