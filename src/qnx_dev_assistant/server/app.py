@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Mapping
+import functools
+import json
+from typing import Any, Awaitable, Callable, Mapping
 
 from mcp.server import MCPServer
 
@@ -19,6 +21,21 @@ INSTRUCTIONS = (
 )
 
 
+def compact(tool: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[str]]:
+    """Return a tool's result as compact JSON text.
+
+    The MCP SDK pretty-prints a result that is not already a string (indent 2), which costs about
+    20 to 45 percent more tokens for the same data (scripts/measure_build_tokens.py). ``functools.wraps`` keeps the signature, so the input
+    schema is unchanged. Non-ASCII text stays as it is: escaping it would cost more tokens.
+    """
+
+    @functools.wraps(tool)
+    async def wrapper(*args: Any, **kwargs: Any) -> str:
+        return json.dumps(await tool(*args, **kwargs), separators=(",", ":"), ensure_ascii=False)
+
+    return wrapper
+
+
 def build_server(
     environ: Mapping[str, str] | None = None,
     runner: Runner | None = None,
@@ -31,7 +48,7 @@ def build_server(
     server = MCPServer(NAME, instructions=INSTRUCTIONS)
     for spec in registry.specs:
         server.add_tool(
-            spec.factory(ctx),
+            compact(spec.factory(ctx)),
             name=spec.name,
             description=spec.description,
             annotations=spec.annotations(),

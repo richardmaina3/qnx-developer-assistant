@@ -162,8 +162,12 @@ SPEC = ToolSpec(
     factory=make,
     qnx_tooling=("qnxsdp-env", "make", "qcc", "recurse.mk"),
     success_metric=(
-        "A known-good project gives a binary for each architecture. A seeded error gives the first errors with file and line "
-        "and, for known mistakes, a hint, in 5 to 12 times fewer characters than make prints for a one-file project."
+        "A known-good project gives a binary for each architecture. A failing build returns the first errors with file and "
+        "line and, for known QNX mistakes, a hint, in far fewer tokens than make prints. Measured on generated test projects "
+        "against make's own output (a plain make, and one make per architecture): 19 to 36 times fewer tokens on an "
+        "eight-file project with one error, 9 to 17 times fewer with eight errors and thirteen warnings, and 4 to 8 times "
+        "fewer at the largest result the tool can return. On a one-file project the saving is 4 to 25 times. "
+        "Reproduce with scripts/measure_build_tokens.py."
     ),
     example_output=(
         '{"status": "failed", "project": "helloWorld", "builds": [{"arch": "x86_64", "ok": false, "seconds": 0.4, '

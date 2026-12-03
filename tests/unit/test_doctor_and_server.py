@@ -56,6 +56,34 @@ def test_server_lists_the_tools_with_explicit_annotations_and_instructions():
     assert data["status"] == "ok"
 
 
+def test_a_result_is_one_compact_json_text_block_and_nothing_else():
+    server, _ = make_server()
+
+    async def go():
+        async with Client(server) as c:
+            return await c.call_tool("qnx_doctor", {})
+
+    result = asyncio.run(go())
+    (block,) = result.content
+    assert not getattr(result, "structured_content", None)  # sent once, not twice
+    data = json.loads(block.text)
+    assert block.text == json.dumps(data, separators=(",", ":"), ensure_ascii=False)  # no indent, no spaces
+    assert "\n" not in block.text and data["status"] == "ok"
+
+
+def test_compact_keeps_non_ascii_text_as_it_is_and_the_tool_signature():
+    import inspect
+
+    from qnx_dev_assistant.server.app import compact
+
+    async def tool(project: str = ".", clean: bool = False) -> dict:
+        return {"message": "’quoted’ and ü", "n": [1, 2]}
+
+    wrapped = compact(tool)
+    assert asyncio.run(wrapped()) == '{"message":"’quoted’ and ü","n":[1,2]}'
+    assert inspect.signature(wrapped) == inspect.signature(tool)
+
+
 def test_server_degrades_to_the_doctor_on_a_bad_setting():
     server, registry = make_server({"QNX_TOOLSETS": "bogus"})
     assert registry.degraded

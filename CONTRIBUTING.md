@@ -11,7 +11,7 @@ The spec must give: a `qnx_` name, a short description (400 characters at most),
 - **No shell and no direct subprocess.** Run everything through the command runner (`qnx/runner.py`) with an argument list. A lint test fails the build otherwise. Batch files count as a shell.
 - **Constrained parameters.** Use the types in `validation.py` (`Identifier`, `Arch`, `TimeoutSeconds`, `TargetFile`, ...) and `confine_path` for paths. Remote commands on the target come only from the fixed templates in `qnx/ssh.py`; add a template there if you need a new one.
 - **Treat target output as untrusted.** Wrap it with `qnx/output.py` before returning it.
-- **Stay lean.** Descriptions short, results compact, defaults small. A token-budget test limits each tool and the total.
+- **Stay lean.** Descriptions short, results compact, defaults small. A token-budget test limits each tool and the total. The server sends results as compact JSON; to measure what a tool saves against the raw output, see `scripts/measure_build_tokens.py` (needs an SDP and an Anthropic API key in `ANTHROPIC_API_KEY`).
 - **Safety class honest.** Annotations are derived from it; destructive tools are off by default.
 
 ## Tests and fixtures

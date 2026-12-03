@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- Every tool now returns compact JSON: the SDK indents a result by two spaces unless the tool returns text, and compact output cost 19 to 44 percent fewer tokens in the `qnx_build` measurements; the input schemas are unchanged
+- Added `scripts/measure_build_tokens.py`: generates test projects, builds them with the real SDP and counts the tokens of what make prints against the `qnx_build` result (needs an Anthropic API key in `ANTHROPIC_API_KEY`); the `qnx_build` success metric now states the measured saving in tokens instead of characters
 - Added `qnx_build`: builds a QNX project with the SDP's `make` and `qcc` for x86_64 and aarch64le (one `make` per architecture), returning the binaries or the first errors with file and line, with identical messages listed once; refuses folders outside the workspace; stops a build that runs too long and ends the whole `make` and compiler tree
 - Added a data-driven explanation lookup (`explanations/build.json`): `qnx_build` explains `sys/epoll.h`, `linux/` headers, `-lpthread`, `-lrt` and `-ldl` (which do not exist on QNX), a missing `<name>.use` file and undefined references; a test replays every entry against the real captured message it cites
 - `capture_fixture.py --build <project>` runs `qnx_build` on a copy of a real project for each scenario and records what `make` and `qcc` print; `tests/fixtures/build-scenarios.json` holds the result
