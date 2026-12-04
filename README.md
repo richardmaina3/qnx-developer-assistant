@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor` and `qnx_build` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build` and `qnx_run` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
 ## Why this exists
 QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
@@ -25,7 +25,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 |---|---|---|---|
 | `qnx_doctor` | built | SDP environment, `qcc`, `make`, `ssh`, `uname`, `slog2info` | Diagnose the host, SDP and target; name the cause and print fix steps, never change anything |
 | `qnx_build` | built | SDP environment, `make`, `qcc` | Build for x86_64 and aarch64le; return the binaries, or the first errors with file and line and a QNX hint |
-| `qnx_run` | planned | `ssh`, `chmod`, the built binary | Deploy to the target, run, return output and exit code |
+| `qnx_run` | built | `ssh`, `timeout`, `slay`, `tail` | Copy a built program to the target and run it, in the foreground or the background; return the exit code and output |
 | `qnx_processes` | planned | `pidin` | List processes and explain QNX thread states |
 | `qnx_logs` | planned | `slog2info` | Filtered log triage |
 | `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
@@ -92,6 +92,7 @@ npx @modelcontextprotocol/inspector@2.5.0 --cli <venv>\Scripts\qnx-dev-assistant
 | `QNX_TOOLSETS` | Comma list of toolsets (default `core`; `all` and `default` work) |
 | `QNX_EXCLUDE_TOOLS` | Comma list of tool names to leave out |
 | `QNX_MAX_SAFETY` | `observe`, `build`, `deploy` (default) or `destructive`; tools above it are not registered |
+| `QNX_MAX_RUN_SECONDS` | The longest `qnx_run` may let a program run, 1 to 120 (default 60); the agent can ask for less, never more |
 | `QNX_SDP_ROOT`, `QNX_TARGET_ALIAS` | SDP install folder; ssh host alias of the target |
 
 **Set these in your client, not in your shell.** MCP clients start the server with a reduced environment, so variables exported in your terminal do not reach it. Put them in the server's entry (tested in Claude Code and GitHub Copilot Chat), for example in the workspace `.mcp.json`:
@@ -116,7 +117,7 @@ A bad value never fails silently: the server starts in a degraded mode that expo
 ## Tests
 ```
 python -m pytest                     # unit tests; replays real captured output, no SDP or target needed
-QNX_RUN_INTEGRATION=1 python -m pytest   # also runs the live doctor test against your running target
+QNX_RUN_INTEGRATION=1 python -m pytest   # also runs the live tests against your running target (the doctor, and the sample programs through qnx_run)
 ```
 Tests that need a real SDP skip themselves when none is installed.
 
@@ -124,8 +125,8 @@ Tests that need a real SDP skip themselves when none is installed.
 | Tool | Code | QNX commands | Real captured output |
 |---|---|---|---|
 | `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
-
 | `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output, including errors that only happen on QNX |
+| `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
 
 More rows are added as tools are built.
 

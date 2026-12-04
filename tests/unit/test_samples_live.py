@@ -1,0 +1,117 @@
+"""Build the samples with the real SDP, then (with a running target) run them with qnx_run.
+
+Skipped without an SDP install; the target part also needs QNX_RUN_INTEGRATION=1. Everything happens in
+temporary folders, and the programs are removed from the target's /tmp afterwards.
+"""
+
+import asyncio
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from qnx_dev_assistant.context import ToolContext
+from qnx_dev_assistant.qnx import sdp_env
+from qnx_dev_assistant.qnx.runner import CommandRunner
+from qnx_dev_assistant.qnx.ssh import ssh_argv, ssh_environment
+from qnx_dev_assistant.tools.core import build, run
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "target" / "samples"
+PROJECTS = ["run_modes", "message_server", "message_client"]
+HAVE_SDP = (sdp_env.sdp_root() / ("qnxsdp-env.bat" if os.name == "nt" else "qnxsdp-env.sh")).is_file()
+HAVE_TARGET = os.environ.get("QNX_RUN_INTEGRATION") == "1"
+
+pytestmark = [pytest.mark.integration, pytest.mark.skipif(not HAVE_SDP, reason="needs a QNX SDP install")]
+
+
+def copy_without_build_products(name, destination):
+    shutil.copytree(SAMPLES / name, destination / name)
+    for makefile in (destination / name).glob("nto/*/*/Makefile"):
+        for item in makefile.parent.iterdir():
+            if item.is_file() and item.name != "Makefile":
+                item.unlink()
+
+
+@pytest.fixture(scope="module")
+def built():
+    """The three samples, built for both architectures in a temporary workspace."""
+    with tempfile.TemporaryDirectory(prefix="qda-samples-") as tmp:
+        workspace = Path(tmp)
+        results = {}
+        for name in PROJECTS:
+            copy_without_build_products(name, workspace)
+            ctx = ToolContext(CommandRunner(), workspace=workspace)
+            results[name] = asyncio.run(build.make(ctx)(project=name))
+        yield workspace, results
+
+
+@pytest.mark.parametrize("name", PROJECTS)
+def test_each_sample_builds_for_both_architectures_without_a_warning(built, name):
+    _, results = built
+    out = results[name]
+    assert out["status"] == "ok", out
+    assert [b["arch"] for b in out["builds"]] == ["x86_64", "aarch64le"]
+    for item in out["builds"]:
+        assert item["ok"] and "warnings" not in item and item["binaries"][0]["bytes"] > 5000
+
+
+# ---- on the target ---------------------------------------------------------------
+target_only = pytest.mark.skipif(not HAVE_TARGET, reason="set QNX_RUN_INTEGRATION=1 with a running target")
+
+
+def direct(command, timeout=30):
+    return asyncio.run(CommandRunner().run(ssh_argv("qnx-qemu", command), env=ssh_environment(),
+                                           cwd=tempfile.gettempdir(), timeout=timeout))
+
+
+@pytest.fixture
+def clean_target():
+    def wipe():
+        for name in PROJECTS:
+            direct(f"slay -Q -s KILL {name}")
+        direct(" ".join(["rm -f", *(f"/tmp/{n} /tmp/{n}.log" for n in PROJECTS)]))
+    wipe()
+    yield
+    wipe()
+
+
+def tool(workspace):
+    return run.make(ToolContext(CommandRunner(), workspace=workspace))
+
+
+@target_only
+def test_size_exit_code_and_output_match_a_direct_ssh_run(built, clean_target):
+    workspace, _ = built
+    binary = "run_modes/nto/x86_64/o/run_modes"
+    local = (workspace / binary).stat().st_size
+    for mode, code in (("ok", 0), ("fail", 3)):
+        out = asyncio.run(tool(workspace)(binary=binary, args=[mode], timeout_s=10))
+        again = direct(f"/tmp/run_modes {mode}")
+        assert out["bytes"] == local == int(direct("ls -l /tmp/run_modes").stdout.split()[4])
+        assert out["exit_code"] == again.returncode == code
+        assert out.get("stdout", "") == again.stdout.strip() and out.get("stderr", "") == again.stderr.strip()
+
+
+@target_only
+def test_a_hang_is_ended_by_the_target_within_its_limit_and_nothing_is_left_running(built, clean_target):
+    workspace, _ = built
+    out = asyncio.run(tool(workspace)(binary="run_modes/nto/x86_64/o/run_modes", args=["hang"], timeout_s=2))
+    assert out["timed_out"] and out["exit_code"] == 137 and 2 <= out["seconds"] < 2 + run.BACKSTOP_S
+    assert out["stdout"] == "run_modes: waiting to be stopped"
+    assert direct("slay -p run_modes").stdout.strip() == ""
+    silent = asyncio.run(tool(workspace)(binary="run_modes/nto/x86_64/o/run_modes", args=["silent_hang"], timeout_s=2))
+    assert silent["timed_out"] and "stdout" not in silent and "setvbuf" in silent["hint"]
+
+
+@target_only
+def test_a_server_runs_in_the_background_while_a_client_gets_its_reply(built, clean_target):
+    workspace, _ = built
+    started = asyncio.run(tool(workspace)(binary="message_server/nto/x86_64/o/message_server", timeout_s=20, background=True))
+    assert started["status"] == "running" and started["pids"] and "ready" in started["output"]
+    reply = asyncio.run(tool(workspace)(binary="message_client/nto/x86_64/o/message_client", args=["hello"], timeout_s=10))
+    assert reply["status"] == "ok" and reply["stdout"] == 'message_client: reply "pong: hello"'
+    states = direct("pidin | grep -E 'message_server'").stdout
+    assert "RECEIVE" in states  # an idle server waits in MsgReceive

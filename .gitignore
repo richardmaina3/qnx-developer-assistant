@@ -15,9 +15,12 @@ venv/
 *.key
 id_*
 
-# QNX SDK and build outputs (never bundle QNX content)
+# QNX SDK and build outputs (never bundle QNX content).
+# A QNX project keeps its source Makefiles in nto/<cpu>/<variant>/ next to the build output
+# (binary, .o, .dep, .pinfo), so ignore what is in a variant folder except its Makefile.
 qnx800/
-nto/
+**/nto/*/*/*
+!**/nto/*/*/Makefile
 *.o
 *.so
 *.dep

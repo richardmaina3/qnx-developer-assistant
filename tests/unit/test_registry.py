@@ -50,6 +50,23 @@ def test_bad_selection_raises_with_valid_names(env, fragment):
         assert "Valid:" in str(exc.value)
 
 
+@pytest.mark.parametrize("value", ["0", "121", "300", "abc", "-5", "1.5", "60s"])
+def test_a_run_limit_outside_1_to_120_is_a_configuration_error(value):
+    with pytest.raises(reg.ConfigError, match="QNX_MAX_RUN_SECONDS must be a whole number"):
+        reg.select(SPECS, {"QNX_MAX_RUN_SECONDS": value})
+
+
+def test_a_good_or_missing_run_limit_changes_nothing_about_the_selection():
+    for value in ("", "1", "60", "120", " 90 "):
+        assert names({"QNX_MAX_RUN_SECONDS": value}) == names({})
+
+
+def test_a_bad_run_limit_starts_degraded_and_the_doctor_lists_the_valid_range():
+    r = reg.build_registry({"QNX_MAX_RUN_SECONDS": "500"}, all_specs=SPECS)
+    assert r.degraded and [s.name for s in r.specs] == ["qnx_doctor"]
+    assert "QNX_MAX_RUN_SECONDS" in r.config_error and r.valid["run_seconds"] == ("1 to 120",)
+
+
 def test_bad_selection_starts_degraded_with_only_the_doctor():
     r = reg.build_registry({"QNX_TOOLSETS": "bogus"}, all_specs=SPECS)
     assert r.degraded and [s.name for s in r.specs] == ["qnx_doctor"]

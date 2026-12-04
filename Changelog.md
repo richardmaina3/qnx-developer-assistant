@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- Added `qnx_run`: copies a built x86_64 program to the target, checks the size, and runs it under the target's own `timeout -s KILL`, in the foreground (exit code and output, with a hint when a killed program printed nothing because its stdout was buffered) or the background (output and exit status in a log file, process ids reported); refuses programs built for aarch64, files that are not programs and paths outside the workspace; one deploy or run at a time; steps that are safe to repeat are tried once more when ssh itself fails
+- Added `QNX_MAX_RUN_SECONDS` (1 to 120, default 60): the longest a program may run; the agent can ask for less, never more; a bad value starts the degraded doctor-only server
+- Added sample programs in `target/samples/` (C++17): `run_modes` (exit 0, exit 3, hang, hang with buffered output) and `message_server` and `message_client` (QNX message passing)
+- `capture_fixture.py --run target/samples` runs `qnx_run` on the target for each scenario and records what it says (`tests/fixtures/run-scenarios.json`); replay serves a command recorded several times in order, and fixtures keep how long each call took
+- The shared timeout type allows at most 120 seconds (it was 300 and unused)
 - Every tool now returns compact JSON: the SDK indents a result by two spaces unless the tool returns text, and compact output cost 19 to 44 percent fewer tokens in the `qnx_build` measurements; the input schemas are unchanged
 - Added `scripts/measure_build_tokens.py`: generates test projects, builds them with the real SDP and counts the tokens of what make prints against the `qnx_build` result (needs an Anthropic API key in `ANTHROPIC_API_KEY`); the `qnx_build` success metric now states the measured saving in tokens instead of characters
 - Added `qnx_build`: builds a QNX project with the SDP's `make` and `qcc` for x86_64 and aarch64le (one `make` per architecture), returning the binaries or the first errors with file and line, with identical messages listed once; refuses folders outside the workspace; stops a build that runs too long and ends the whole `make` and compiler tree

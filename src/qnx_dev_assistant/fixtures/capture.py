@@ -189,6 +189,79 @@ async def capture_build(runner: Runner, project: str | Path, max_lines: int = 20
     return scrub_fixture({"meta": meta, "calls": calls}, max_lines=max_lines)
 
 
+@dataclass(frozen=True)
+class RunScenario:
+    how: str
+    binary: str                      # path of the built program, relative to the samples folder
+    args: tuple[str, ...] = ()
+    timeout_s: int = 10
+    background: bool = False
+    setup: tuple[tuple[str, tuple[str, ...], int, bool], ...] = ()  # (binary, args, timeout_s, background) run first, not recorded
+
+
+_MODES = "run_modes/nto/x86_64/o/run_modes"
+_SERVER = "message_server/nto/x86_64/o/message_server"
+_CLIENT = "message_client/nto/x86_64/o/message_client"
+RUN_SCENARIOS: dict[str, RunScenario] = {
+    "ok": RunScenario("a program that prints two lines and exits 0", _MODES, ("ok",), 5),
+    "fail": RunScenario("a program that prints to stderr and exits 3", _MODES, ("fail",), 5),
+    "usage_error": RunScenario("a program started without its argument: usage on stderr, exit 2", _MODES, (), 5),
+    "hang": RunScenario("a program that never exits, killed by the target after 3 s; stdout is line-buffered", _MODES, ("hang",), 3),
+    "silent_hang": RunScenario("the same, but stdout is block-buffered, so its line is lost when it is killed", _MODES, ("silent_hang",), 3),
+    "background_server": RunScenario("a server started in the background with a 30 s limit", _SERVER, (), 30, background=True),
+    "client_with_server": RunScenario("a client run in the foreground while the server is up", _CLIENT, ("hello",), 10,
+                                      setup=((_SERVER, (), 30, True),)),
+    "client_without_server": RunScenario("the client with no server running: it retries about 3 s, then exits 1", _CLIENT, (), 10),
+    "background_quick_exit": RunScenario("a program started in the background that ends within the 2 s wait", _MODES, ("ok",), 10, background=True),
+    "background_hang": RunScenario("a background program whose 1 s limit ends during the 2 s wait", _MODES, ("hang",), 1, background=True),
+}
+_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client")
+
+
+async def _clean_target(runner: Runner, alias: str) -> None:
+    """Stop the sample programs and delete their files from the target's /tmp (names are fixed here)."""
+    for program in _SAMPLE_PROGRAMS:
+        await ssh_run(runner, "stop_program", alias=alias, name=program, timeout=20)
+    files = " ".join(f"/tmp/{p} /tmp/{p}.log" for p in _SAMPLE_PROGRAMS)
+    await runner.run(ssh_argv(alias, f"rm -f {files}"), env=ssh_environment(), cwd=tempfile.gettempdir(), timeout=20)
+
+
+async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200) -> dict[str, Any]:
+    """Run qnx_run once per scenario on the real target and record what the target says.
+
+    ``samples`` is the folder holding the three built sample projects. The programs are copied to the
+    target's /tmp and removed again afterwards. Raw output is scrubbed and verified before it is returned.
+    """
+    from ..context import ToolContext
+    from ..tools.core import run
+
+    root = Path(samples).resolve()
+    missing = [s.binary for s in RUN_SCENARIOS.values() if not (root / s.binary).is_file()]
+    if missing:
+        raise ValueError(f"build the sample projects first (qnx_build); missing {sorted(set(missing))[0]} and possibly more under {root}")
+    alias = target_alias()
+    meta: dict[str, Any] = {"tool": "capture_fixture", "captured": datetime.date.today().isoformat(),
+                            "note": "qnx_run run on the real target with the sample programs; see each call's scenario and how"}
+    calls: list[dict[str, Any]] = []
+    version = target_os_version((await ssh_run(runner, "uname", alias=alias, timeout=30)).stdout)
+    if version:
+        meta["sdp_version"] = version  # the QNX release the target reports; the tests require it in every fixture
+        meta["target_os"] = "QNX"
+    await _clean_target(runner, alias)
+    try:
+        for name, scenario in RUN_SCENARIOS.items():
+            for binary, args, seconds, background in scenario.setup:
+                await run.make(ToolContext(runner, workspace=root))(binary=binary, args=list(args), timeout_s=seconds, background=background)
+            rec = RecordingRunner(runner)
+            await run.make(ToolContext(rec, workspace=root))(
+                binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s, background=scenario.background)
+            calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
+            await _clean_target(runner, alias)
+    finally:
+        await _clean_target(runner, alias)
+    return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines)
+
+
 def write_fixture(fixture: dict[str, Any], path: str | Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

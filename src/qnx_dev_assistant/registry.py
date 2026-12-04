@@ -21,7 +21,9 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from . import tools as _tools_pkg
+from .settings import run_ceiling
 from .spec import SafetyClass, ToolSpec
+from .validation import MAX_RUN_SECONDS
 
 DOCTOR = "qnx_doctor"
 DEFAULT_TOOLSET = "core"
@@ -51,6 +53,7 @@ class Registry:
             "toolsets": (*self.toolsets, "all", "default"),
             "tools": self.tool_names,
             "safety": tuple(SAFETY_NAMES),
+            "run_seconds": (f"1 to {MAX_RUN_SECONDS}",),
         }
 
 
@@ -101,6 +104,11 @@ def select(all_specs: list[ToolSpec], environ: Mapping[str, str]) -> list[ToolSp
     if cap_name not in SAFETY_NAMES:
         raise ConfigError(f"unknown safety class {cap_name!r} in QNX_MAX_SAFETY. Valid: {', '.join(SAFETY_NAMES)}")
     cap = SAFETY_NAMES[cap_name]
+
+    try:
+        run_ceiling(environ)  # a bad QNX_MAX_RUN_SECONDS is a configuration error, like a bad safety class
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from None
 
     selected = [s for s in all_specs if s.toolset in chosen and s.name not in excluded and s.safety <= cap]
     if not selected:

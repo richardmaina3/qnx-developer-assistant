@@ -1,0 +1,7 @@
+%C - QNX message-passing server (QNX Developer Assistant sample)
+
+Syntax: message_server [reply_delay_ms]
+
+  Registers the name "demo_server" and answers each message from message_client with
+  "pong: <text>". The optional delay (milliseconds) is applied before each reply, which keeps
+  the client waiting in the REPLY-blocked state.

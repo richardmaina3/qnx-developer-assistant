@@ -170,9 +170,11 @@ def test_target_os_version_comes_from_uname():
     ("unknown toolset 'bogus' in QNX_TOOLSETS. Valid: core, all, default", '"QNX_TOOLSETS": "core"'),
     ("unknown safety class 'x' in QNX_MAX_SAFETY. Valid: observe, build, deploy, destructive", '"QNX_MAX_SAFETY": "deploy"'),
     ("unknown tool 'x' in QNX_EXCLUDE_TOOLS. Valid: qnx_doctor", "remove QNX_EXCLUDE_TOOLS"),
+    ("QNX_MAX_RUN_SECONDS must be a whole number of seconds from 1 to 120, not '500'", '"QNX_MAX_RUN_SECONDS": "60"'),
 ])
 def test_config_errors_say_where_the_setting_lives_and_give_a_valid_example(error, example):
-    valid = {"toolsets": ("core", "all", "default"), "tools": ("qnx_doctor",), "safety": ("observe", "deploy")}
+    valid = {"toolsets": ("core", "all", "default"), "tools": ("qnx_doctor",), "safety": ("observe", "deploy"),
+             "run_seconds": ("1 to 120",)}
     out, _ = run_doctor(healthy_calls(), config_error=error, valid=valid)
     problem = next(p for p in out["problems"] if p["check"] == "config")
     first = problem["steps"][0]

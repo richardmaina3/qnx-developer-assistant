@@ -63,6 +63,13 @@ def test_scrub_fixture_normalises_the_alias_truncates_and_whitelists_meta():
     assert "secret_note" not in out["meta"] and "alice" not in json.dumps(out).lower()
 
 
+def test_scrub_fixture_keeps_how_long_a_call_took_and_ignores_a_value_that_is_not_a_number():
+    call = {"argv": ["ssh", "x"], "returncode": 0, "stdout": "", "stderr": ""}
+    kept = scrub.scrub_fixture({"meta": {}, "calls": [{**call, "duration_s": 3.456}, {**call, "duration_s": "slow"}, call]})
+    assert kept["calls"][0]["duration_s"] == 3.5
+    assert "duration_s" not in kept["calls"][1] and "duration_s" not in kept["calls"][2]
+
+
 def test_scrub_fixture_refuses_when_something_slips_through():
     raw = {"calls": [{"argv": ["ssh", "h", "x"], "returncode": 0, "stdout": "token ghp_" + "b" * 30, "stderr": ""}]}
     with pytest.raises(scrub.ScrubError):

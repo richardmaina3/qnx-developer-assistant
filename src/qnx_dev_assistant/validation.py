@@ -15,7 +15,8 @@ from pydantic import Field, StringConstraints
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")]
 Arch = Literal["x86_64", "aarch64le"]
-TimeoutSeconds = Annotated[int, Field(ge=1, le=300)]
+MAX_RUN_SECONDS = 120  # the most any program may run on the target, whatever the settings say
+TimeoutSeconds = Annotated[int, Field(ge=1, le=MAX_RUN_SECONDS)]
 TargetFile = Annotated[str, StringConstraints(pattern=r"^/tmp/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")]
 ProgramArg = Annotated[str, StringConstraints(max_length=200, pattern=r"^[A-Za-z0-9_@%+=:,./-]*$")]
 ProgramArgs = Annotated[list[ProgramArg], Field(max_length=8)]

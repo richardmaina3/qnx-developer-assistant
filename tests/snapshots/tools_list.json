@@ -59,5 +59,70 @@
       "type": "object"
     },
     "name": "qnx_doctor"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. Returns the exit code, output and run time; the target kills it at the time limit. Build with qnx_build first.",
+    "inputSchema": {
+      "properties": {
+        "args": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_@%+=:,./-]*$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Program arguments",
+          "title": "Args"
+        },
+        "background": {
+          "default": false,
+          "description": "Return after about 2 s; output goes to /tmp/<name>.log",
+          "title": "Background",
+          "type": "boolean"
+        },
+        "binary": {
+          "description": "Path of the built x86_64 program, inside the workspace",
+          "maxLength": 300,
+          "title": "Binary",
+          "type": "string"
+        },
+        "timeout_s": {
+          "anyOf": [
+            {
+              "maximum": 120,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds before the target kills it (default 30; the user's QNX_MAX_RUN_SECONDS caps it)",
+          "title": "Timeout S"
+        }
+      },
+      "required": [
+        "binary"
+      ],
+      "title": "qnx_runArguments",
+      "type": "object"
+    },
+    "name": "qnx_run"
   }
 ]

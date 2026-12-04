@@ -20,9 +20,14 @@ def load_fixture(path: str | os.PathLike[str]) -> dict[str, Any]:
 
 
 class ReplayRunner:
+    """Serves recorded output by command line. A command recorded several times is served in the order
+    it was recorded (a liveness check before and after a stop gives two different answers), and its
+    last record repeats after that."""
+
     def __init__(self, fixture: Mapping[str, Any]) -> None:
         self.meta = dict(fixture.get("meta", {}))
         self._calls = list(fixture["calls"])
+        self._served: dict[tuple[str, ...], int] = {}
         self.seen: list[tuple[str, ...]] = []
 
     async def run(
@@ -38,17 +43,20 @@ class ReplayRunner:
     ) -> RunResult:
         items = check_argv(argv, allow_shell)
         self.seen.append(items)
-        for call in self._calls:
-            if tuple(call["argv"]) == items:
-                return RunResult(
-                    argv=items,
-                    returncode=call.get("returncode"),
-                    stdout=call.get("stdout", ""),
-                    stderr=call.get("stderr", ""),
-                    duration_s=0.0,
-                    timed_out=bool(call.get("timed_out", False)),
-                )
-        raise LookupError(f"no recorded output for argv {list(items)!r}; capture a fixture for it")
+        matches = [call for call in self._calls if tuple(call["argv"]) == items]
+        if not matches:
+            raise LookupError(f"no recorded output for argv {list(items)!r}; capture a fixture for it")
+        count = self._served.get(items, 0)
+        self._served[items] = count + 1
+        call = matches[min(count, len(matches) - 1)]
+        return RunResult(
+            argv=items,
+            returncode=call.get("returncode"),
+            stdout=call.get("stdout", ""),
+            stderr=call.get("stderr", ""),
+            duration_s=float(call.get("duration_s", 0.0)),
+            timed_out=bool(call.get("timed_out", False)),
+        )
 
 
 class RecordingRunner:
@@ -65,6 +73,7 @@ class RecordingRunner:
             "stdout": result.stdout,
             "stderr": result.stderr,
             "timed_out": result.timed_out,
+            "duration_s": round(result.duration_s, 2),
         })
         return result
 

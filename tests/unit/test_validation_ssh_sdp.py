@@ -15,7 +15,7 @@ from qnx_dev_assistant.qnx.runner import CommandRunner
 @pytest.mark.parametrize("tp,good,bad", [
     (v.Identifier, ["hello", "a.b_c-1"], ["", "1abc", "a b", "a;b", "a" * 65]),
     (v.TargetFile, ["/tmp/app", "/tmp/a.b-c"], ["/tmp/", "/etc/passwd", "/tmp/../etc/x", "/tmp/a/b", "/tmp/a b", "/tmp/a;rm"]),
-    (v.TimeoutSeconds, [1, 300], [0, 301, -5]),
+    (v.TimeoutSeconds, [1, 120], [0, 121, 300, -5]),
     (v.Arch, ["x86_64", "aarch64le"], ["arm", "x86_64; rm"]),
     (v.ProgramArgs, [["--n", "5"], []], [["a b"], ["a;b"], ["x"] * 9]),
 ])
@@ -80,6 +80,44 @@ def test_render_validates_and_quotes():
         ssh.TEMPLATES["deploy"].render()
     with pytest.raises(ssh.TemplateError):
         ssh.TEMPLATES["echo_ok"].render(extra="x")
+
+
+def test_the_run_templates_render_exactly_what_the_target_is_meant_to_get():
+    t = ssh.TEMPLATES
+    assert t["run_timed"].render(seconds="30", path="/tmp/app", args=[]) == "timeout -s KILL 30 /tmp/app"
+    assert t["run_timed"].render(seconds="5", path="/tmp/app", args=["one", "k=v", "/tmp/x"]) == "timeout -s KILL 5 /tmp/app one k=v /tmp/x"
+    assert t["run_background"].render(seconds="30", path="/tmp/app", args=["3000"], log="/tmp/app.log") == (
+        '( exec </dev/null >/tmp/app.log 2>&1; timeout -s KILL 30 /tmp/app 3000; echo "[exit $?]" ) &')
+    assert t["read_log"].render(path="/tmp/app.log") == "tail -c 4000 /tmp/app.log"
+    assert t["process_ids"].render(name="app") == "slay -p app"
+    assert t["stop_program"].render(name="app") == "slay -Q -s KILL app"
+
+
+@pytest.mark.parametrize("args", [["a;b"], ["$(id)"], ["`id`"], ["a b"], ["a|b"], ["a>b"], ["a&b"], ["x" * 201], ["x"] * 9, "ok", ("a", 1), [None]])
+def test_program_arguments_outside_the_allowed_set_are_refused(args):
+    with pytest.raises(ssh.TemplateError):
+        ssh.TEMPLATES["run_timed"].render(seconds="5", path="/tmp/app", args=args)
+
+
+@pytest.mark.parametrize("name", ["a b", "a/b", "a;b", "-x", ".hidden", "", "x" * 65, "$(id)"])
+def test_process_names_outside_the_allowed_set_are_refused(name):
+    for template in ("process_ids", "stop_program"):
+        with pytest.raises(ssh.TemplateError):
+            ssh.TEMPLATES[template].render(name=name)
+
+
+@pytest.mark.parametrize("seconds", ["", "-1", "1.5", "3;ls", "1234567", "abc"])
+def test_the_time_slot_takes_only_a_short_whole_number(seconds):
+    with pytest.raises(ssh.TemplateError):
+        ssh.TEMPLATES["run_timed"].render(seconds=seconds, path="/tmp/app", args=[])
+
+
+def test_the_run_templates_only_ever_name_files_in_tmp():
+    for bad in ("/etc/passwd", "/tmp/../etc/passwd", "app", "/tmp/a b"):
+        with pytest.raises(ssh.TemplateError):
+            ssh.TEMPLATES["run_background"].render(seconds="5", path=bad, args=[], log="/tmp/x.log")
+        with pytest.raises(ssh.TemplateError):
+            ssh.TEMPLATES["run_background"].render(seconds="5", path="/tmp/x", args=[], log=bad)
 
 
 def test_ssh_argv_has_fixed_options_and_one_command_string():

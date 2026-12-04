@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 from pathlib import Path
 from typing import Mapping
@@ -27,6 +28,14 @@ class ToolContext:
         self.config_error = config_error
         self.valid = dict(valid or {})
         self._sdp_env = sdp_env
+        self._deploy_lock: asyncio.Lock | None = None
+
+    @property
+    def deploy_lock(self) -> asyncio.Lock:
+        """One deploy or run at a time on the single target (two at once would race over the same files)."""
+        if self._deploy_lock is None:
+            self._deploy_lock = asyncio.Lock()
+        return self._deploy_lock
 
     @property
     def alias(self) -> str:

@@ -1,0 +1,6 @@
+%C - QNX message-passing client (QNX Developer Assistant sample)
+
+Syntax: message_client [text]
+
+  Finds the server "demo_server" with name_open(), sends it the text (default "hello") with
+  MsgSend and prints the reply. Exit codes: 0 reply received, 1 no server, 2 send failed.

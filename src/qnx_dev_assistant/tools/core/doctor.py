@@ -37,6 +37,7 @@ _SETTING_EXAMPLE = {
     "QNX_TOOLSETS": ("toolsets", "core"),
     "QNX_EXCLUDE_TOOLS": ("tools", ""),
     "QNX_MAX_SAFETY": ("safety", "deploy"),
+    "QNX_MAX_RUN_SECONDS": ("run_seconds", "60"),
 }
 
 
@@ -66,7 +67,7 @@ def _config_steps(ctx: ToolContext) -> list[dict[str, str]]:
             _you("Restart or reconnect the server (in Claude Code: /mcp)", "Only the doctor is available until then."),
         ]
     return [
-        _you("Check QNX_TOOLSETS, QNX_EXCLUDE_TOOLS and QNX_MAX_SAFETY in your MCP client's server entry (under \"env\"), then restart the server",
+        _you("Check QNX_TOOLSETS, QNX_EXCLUDE_TOOLS, QNX_MAX_SAFETY and QNX_MAX_RUN_SECONDS in your MCP client's server entry (under \"env\"), then restart the server",
              "Only the doctor is available until then."),
     ]
 

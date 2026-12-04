@@ -123,6 +123,8 @@ def scrub_fixture(fixture: Mapping[str, Any], alias: str = DEFAULT_ALIAS, max_li
         for key in ("scenario", "how"):
             if key in call:
                 entry[key] = scrub_text(str(call[key]))
+        if isinstance(call.get("duration_s"), (int, float)):  # how long it took, so replay can tell a timeout kill
+            entry["duration_s"] = round(float(call["duration_s"]), 1)
         calls.append(entry)
     meta = {k: v for k, v in dict(fixture.get("meta", {})).items() if k in ALLOWED_META}
     if truncated:

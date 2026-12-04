@@ -25,7 +25,20 @@ _SLOTS = {
     "target_file": re.compile(r"^/tmp/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"),
     "identifier": re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"),
     "uint": re.compile(r"^[0-9]{1,6}$"),
+    "process_name": re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"),
 }
+_ARG = re.compile(r"^[A-Za-z0-9_@%+=:,./-]{0,200}$")  # one program argument; the same set as validation.ProgramArg
+MAX_ARGS = 8
+
+
+def _render_args(value: object) -> str:
+    """A list of program arguments as a command-line tail: each one checked, quoted, led by a space."""
+    if isinstance(value, str) or not isinstance(value, (list, tuple)) or len(value) > MAX_ARGS:
+        raise TemplateError(f"args must be a list of at most {MAX_ARGS} strings")
+    for item in value:
+        if not isinstance(item, str) or not _ARG.match(item):
+            raise TemplateError("an argument has characters outside the allowed set")
+    return "".join(" " + shlex.quote(item) for item in value)
 
 
 class TemplateError(ValueError):
@@ -52,6 +65,9 @@ class RemoteTemplate:
             raise TemplateError(f"template {self.name!r} needs exactly these values: {sorted(slots)}")
         safe = {}
         for key, kind in slots.items():
+            if kind == "args":
+                safe[key] = _render_args(values[key])
+                continue
             value = str(values[key])
             if not _SLOTS[kind].match(value):
                 raise TemplateError(f"{key} does not match the allowed pattern for {kind}")
@@ -69,7 +85,18 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     RemoteTemplate("mount", "mount"),
     RemoteTemplate("deploy", "cat > {path} && chmod 755 {path}", {"path": "target_file"}),
     RemoteTemplate("remote_size", "ls -l {path}", {"path": "target_file"}),
-    RemoteTemplate("run_binary", "{path}", {"path": "target_file"}),
+    # The target's own `timeout -s KILL` ends the program even if it ignores SIGTERM, and it is the only
+    # reliable limit: killing the local ssh leaves the program running on the target.
+    RemoteTemplate("run_timed", "timeout -s KILL {seconds} {path}{args}",
+                   {"seconds": "uint", "path": "target_file", "args": "args"}),
+    # Detached start: no stdin, output to a log file, and the exit status appended to it as "[exit N]".
+    # The redirects are an `exec` inside the subshell: with the redirects written after the group, the
+    # target's shell keeps the ssh session open until the program ends (measured, 2026-12-04).
+    RemoteTemplate("run_background", '( exec </dev/null >{log} 2>&1; timeout -s KILL {seconds} {path}{args}; echo "[exit $?]" ) &',
+                   {"seconds": "uint", "path": "target_file", "args": "args", "log": "target_file"}),
+    RemoteTemplate("read_log", "tail -c 4000 {path}", {"path": "target_file"}),
+    RemoteTemplate("process_ids", "slay -p {name}", {"name": "process_name"}),  # prints pids, kills nothing
+    RemoteTemplate("stop_program", "slay -Q -s KILL {name}", {"name": "process_name"}),
 )}
 
 

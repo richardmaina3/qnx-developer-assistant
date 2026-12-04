@@ -1,0 +1,931 @@
+{
+  "meta": {
+    "tool": "capture_fixture",
+    "captured": "2026-12-04",
+    "note": "qnx_run run on the real target with the sample programs; see each call's scenario and how",
+    "sdp_version": "8.0.0",
+    "target_os": "QNX"
+  },
+  "calls": [
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:11 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes ok"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: ok\nrun_modes: finished normally\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "fail",
+      "how": "a program that prints to stderr and exits 3",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "fail",
+      "how": "a program that prints to stderr and exits 3",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:11 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "fail",
+      "how": "a program that prints to stderr and exits 3",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes fail"
+      ],
+      "returncode": 3,
+      "stdout": "",
+      "stderr": "run_modes: failing on purpose\n",
+      "timed_out": false,
+      "scenario": "fail",
+      "how": "a program that prints to stderr and exits 3",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "usage_error",
+      "how": "a program started without its argument: usage on stderr, exit 2",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "usage_error",
+      "how": "a program started without its argument: usage on stderr, exit 2",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:11 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "usage_error",
+      "how": "a program started without its argument: usage on stderr, exit 2",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: run_modes ok|fail|hang|silent_hang\n",
+      "timed_out": false,
+      "scenario": "usage_error",
+      "how": "a program started without its argument: usage on stderr, exit 2",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "hang",
+      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "hang",
+      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:11 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "hang",
+      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 3 /tmp/run_modes hang"
+      ],
+      "returncode": 137,
+      "stdout": "run_modes: waiting to be stopped\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "hang",
+      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
+      "duration_s": 3.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "silent_hang",
+      "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "silent_hang",
+      "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:11 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "silent_hang",
+      "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 3 /tmp/run_modes silent_hang"
+      ],
+      "returncode": 137,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "silent_hang",
+      "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
+      "duration_s": 3.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL message_server"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/message_server && chmod 755 /tmp/message_server"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/message_server"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14560 2026-12-03 22:11 /tmp/message_server\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "( exec </dev/null >/tmp/message_server.log 2>&1; timeout -s KILL 30 /tmp/message_server; echo \"[exit $?]\" ) &"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -p message_server"
+      ],
+      "returncode": 1,
+      "stdout": "29159426\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "tail -c 4000 /tmp/message_server.log"
+      ],
+      "returncode": 0,
+      "stdout": "message_server: ready as \"demo_server\"\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_server",
+      "how": "a server started in the background with a 30 s limit",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL message_client"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_with_server",
+      "how": "a client run in the foreground while the server is up",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/message_client && chmod 755 /tmp/message_client"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_with_server",
+      "how": "a client run in the foreground while the server is up",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/message_client"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14464 2026-12-03 22:11 /tmp/message_client\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_with_server",
+      "how": "a client run in the foreground while the server is up",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 10 /tmp/message_client hello"
+      ],
+      "returncode": 0,
+      "stdout": "message_client: reply \"pong: hello\"\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_with_server",
+      "how": "a client run in the foreground while the server is up",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL message_client"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_without_server",
+      "how": "the client with no server running: it retries about 3 s, then exits 1",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/message_client && chmod 755 /tmp/message_client"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_without_server",
+      "how": "the client with no server running: it retries about 3 s, then exits 1",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/message_client"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14464 2026-12-03 22:11 /tmp/message_client\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "client_without_server",
+      "how": "the client with no server running: it retries about 3 s, then exits 1",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 10 /tmp/message_client"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "message_client: no server named \"demo_server\" (start message_server first)\n",
+      "timed_out": false,
+      "scenario": "client_without_server",
+      "how": "the client with no server running: it retries about 3 s, then exits 1",
+      "duration_s": 4.0
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:12 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "( exec </dev/null >/tmp/run_modes.log 2>&1; timeout -s KILL 10 /tmp/run_modes ok; echo \"[exit $?]\" ) &"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -p run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "slay: Unable to find process 'run_modes'\n",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "tail -c 4000 /tmp/run_modes.log"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: ok\nrun_modes: finished normally\n[exit 0]\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_quick_exit",
+      "how": "a program started in the background that ends within the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 10192 2026-12-03 22:12 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "( exec </dev/null >/tmp/run_modes.log 2>&1; timeout -s KILL 1 /tmp/run_modes hang; echo \"[exit $?]\" ) &"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -p run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "slay: Unable to find process 'run_modes'\n",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "tail -c 4000 /tmp/run_modes.log"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: waiting to be stopped\n[exit 137]\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "background_hang",
+      "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.6
+    }
+  ]
+}
