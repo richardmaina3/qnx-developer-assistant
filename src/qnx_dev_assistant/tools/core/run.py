@@ -20,7 +20,7 @@ from pydantic import Field
 from ...context import ToolContext
 from ...qnx.output import sanitize
 from ...qnx.runner import RunnerError, RunResult
-from ...qnx.ssh import TemplateError, ssh_run
+from ...qnx.ssh import TemplateError, ssh_run_retrying
 from ...settings import RUN_CEILING_VAR, run_ceiling
 from ...spec import SafetyClass, ToolSpec
 from ...validation import MAX_RUN_SECONDS, PathRejected, ProgramArgs, TimeoutSeconds, confine_path
@@ -29,7 +29,6 @@ DEFAULT_SECONDS = 30
 BACKSTOP_S = 10            # how long past its limit the local ssh may take before the program is stopped by name
 SETTLE_S = 2.0             # a background start waits this long, then reports what it finds
 RETRY_PAUSE_S = 1.0        # before the one retry of a step that ssh itself failed (exit 255)
-SSH_FAILED = 255           # ssh's own exit code for a connection problem
 MAX_BINARY_BYTES = 8 * 1024 * 1024
 MAX_OUTPUT_CHARS = 1500
 ELF_MACHINES = {62: "x86_64", 183: "aarch64le"}
@@ -85,11 +84,7 @@ async def _ssh(ctx: ToolContext, template: str, *, retry: bool = True, **values:
     """One fixed template on the target. A step that can safely be repeated (copying, listing, stopping,
     reading) is tried once more when ssh itself fails, because the target now and then refuses a connection;
     starting the program is never repeated, since running it twice is not safe."""
-    result = await ssh_run(ctx.runner, template, alias=ctx.alias, **values)
-    if retry and result.returncode == SSH_FAILED and not result.stdout.strip():
-        await asyncio.sleep(RETRY_PAUSE_S)
-        result = await ssh_run(ctx.runner, template, alias=ctx.alias, **values)
-    return result
+    return await ssh_run_retrying(ctx.runner, template, alias=ctx.alias, retry=retry, pause=RETRY_PAUSE_S, **values)
 
 
 def _first_line(text: str) -> str:

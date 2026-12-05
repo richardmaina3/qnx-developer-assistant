@@ -4,12 +4,12 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build` and `qnx_run` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build`, `qnx_run` and `qnx_processes` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
 ## Why this exists
 QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
 
-This project is a soft landing. One diagnostic call checks the setup and proposes fixes without changing anything. Agent-driven tools then handle the daily loop of building, deploying, running and observing, and the planned process tool explains blocked states such as `REPLY` and `RECEIVE` as the message passing they are. The use of agentic workflows is increasing, and this lowers the barrier for developers who work that way, so that more of them go on to build on QNX and join its community.
+This project is a soft landing. One diagnostic call checks the setup and proposes fixes without changing anything. Agent-driven tools then handle the daily loop of building, deploying, running and observing, and the process tool explains blocked states such as `REPLY` and `RECEIVE` as the message passing they are. The use of agentic workflows is increasing, and this lowers the barrier for developers who work that way, so that more of them go on to build on QNX and join its community.
 
 It is built to grow. More common workflows can be automated by adding tools. Tools arrive by pull request under a documented contract, in toolsets, with a safety class that keeps destructive tools off by default, and with tests that replay captured real QNX output.
 
@@ -26,7 +26,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 | `qnx_doctor` | built | SDP environment, `qcc`, `make`, `ssh`, `uname`, `slog2info` | Diagnose the host, SDP and target; name the cause and print fix steps, never change anything |
 | `qnx_build` | built | SDP environment, `make`, `qcc` | Build for x86_64 and aarch64le; return the binaries, or the first errors with file and line and a QNX hint |
 | `qnx_run` | built | `ssh`, `timeout`, `slay`, `tail` | Copy a built program to the target and run it, in the foreground or the background; return the exit code and output |
-| `qnx_processes` | planned | `pidin` | List processes and explain QNX thread states |
+| `qnx_processes` | built | `pidin` | List processes and threads, name the process each waiting thread waits on, and explain QNX thread states |
 | `qnx_logs` | planned | `slog2info` | Filtered log triage |
 | `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
 
@@ -127,6 +127,7 @@ Tests that need a real SDP skip themselves when none is installed.
 | `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
 | `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output for C and C++ projects, including errors that only happen on QNX |
 | `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
+| `qnx_processes` | [`tools/core/processes.py`](src/qnx_dev_assistant/tools/core/processes.py) | `pidin` on the target, read for QNX thread states (`RECEIVE`, `SEND`, `REPLY`) and the process each waits on | [`processes-scenarios.json`](tests/fixtures/processes-scenarios.json): `pidin` listings captured while a message-passing server and clients ran |
 
 More rows are added as tools are built.
 

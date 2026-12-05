@@ -9,7 +9,7 @@ import pytest
 from qnx_dev_assistant.explain import MAX_HINTS, explain, load
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-ENTRIES = load("build")
+ENTRIES = [*load("build"), *load("processes")]  # every area: each entry must match a real captured message
 
 
 def captured_text(evidence):
@@ -50,6 +50,16 @@ def test_explain_fills_in_what_the_pattern_captured():
 
 def test_explain_returns_nothing_for_text_it_has_no_entry_for():
     assert explain("build", "main.c:3:5: error: expected ';' before '}' token") == []
+
+
+def test_the_process_states_are_explained_in_file_order_and_only_those_present():
+    hints = explain("processes", "REPLY RECEIVE", limit=16)
+    assert [h["cause"].split(":")[0] for h in hints] == ["RECEIVE", "REPLY"]
+    assert explain("processes", "NO_SUCH_STATE") == [] and len(explain("processes", "SEND REPLY RECEIVE", limit=2)) == 2
+
+
+def test_a_state_name_inside_a_longer_word_is_not_a_match():
+    assert explain("processes", "PRESEND SENDING REPLYING") == []  # \b: whole words only
 
 
 def test_explain_returns_at_most_the_limit():

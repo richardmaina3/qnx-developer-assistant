@@ -63,6 +63,50 @@
   {
     "annotations": {
       "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List what is running on the QNX target (pidin): program, thread, priority and state, and which process a waiting thread (SEND, REPLY) is waiting on. By default it shows programs started with qnx_run and the threads waiting on them; use name or state to look at the rest. Each state shown is explained.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only programs whose name contains this",
+          "title": "Name"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z]{3,12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only threads in this state, e.g. REPLY",
+          "title": "State"
+        }
+      },
+      "title": "qnx_processesArguments",
+      "type": "object"
+    },
+    "name": "qnx_processes"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
       "idempotentHint": false,
       "openWorldHint": false,
       "readOnlyHint": false

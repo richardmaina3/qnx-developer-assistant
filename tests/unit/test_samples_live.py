@@ -16,7 +16,7 @@ from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.qnx import sdp_env
 from qnx_dev_assistant.qnx.runner import CommandRunner
 from qnx_dev_assistant.qnx.ssh import ssh_argv, ssh_environment
-from qnx_dev_assistant.tools.core import build, run
+from qnx_dev_assistant.tools.core import build, processes, run
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "target" / "samples"
@@ -115,3 +115,21 @@ def test_a_server_runs_in_the_background_while_a_client_gets_its_reply(built, cl
     assert reply["status"] == "ok" and reply["stdout"] == 'message_client: reply "pong: hello"'
     states = direct("pidin | grep -E 'message_server'").stdout
     assert "RECEIVE" in states  # an idle server waits in MsgReceive
+
+
+@target_only
+def test_an_idle_server_is_receive_blocked_and_a_waiting_client_is_reply_blocked_on_its_pid(built, clean_target):
+    workspace, _ = built
+    context = ToolContext(CommandRunner(), workspace=workspace)
+    # the server holds each reply for 12 s, longer than starting the client and listing the processes take
+    asyncio.run(run.make(context)(binary="message_server/nto/x86_64/o/message_server", args=["12000"], timeout_s=60, background=True))
+    idle = asyncio.run(processes.make(context)())
+    server = next(p for p in idle["processes"] if p["name"] == "message_server")
+    assert server["threads"][0]["state"] == "RECEIVE" and idle["explain"][0].startswith("RECEIVE:")
+
+    asyncio.run(run.make(context)(binary="message_client/nto/x86_64/o/message_client", args=["x"], timeout_s=60, background=True))
+    waiting = asyncio.run(processes.make(context)())
+    client = next(p for p in waiting["processes"] if p["name"] == "message_client")
+    thread = client["threads"][0]
+    assert thread["state"] == "REPLY" and thread["waiting_on"] == f"message_server (pid {server['pid']})"
+    assert any(e.startswith("REPLY:") for e in waiting["explain"])

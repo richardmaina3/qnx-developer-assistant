@@ -236,7 +236,7 @@ RUN_SCENARIOS: dict[str, RunScenario] = {
     "background_quick_exit": RunScenario("a program started in the background that ends within the 2 s wait", _MODES, ("ok",), 10, background=True),
     "background_hang": RunScenario("a background program whose 1 s limit ends during the 2 s wait", _MODES, ("hang",), 1, background=True),
 }
-_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client")
+_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b")
 
 
 async def _clean_target(runner: Runner, alias: str) -> None:
@@ -279,6 +279,71 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200)
             calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
             await _clean_target(runner, alias)
     finally:
+        await _clean_target(runner, alias)
+    return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines)
+
+
+@dataclass(frozen=True)
+class ProcessScenario:
+    how: str
+    start: tuple[tuple[str, tuple[str, ...]], ...] = ()  # (program on the target, arguments) started first, in the background
+
+
+PROCESS_SCENARIOS: dict[str, ProcessScenario] = {
+    "idle_target": ProcessScenario("nothing of ours is running: the system's own processes"),
+    "idle_server": ProcessScenario("the message server is up and waiting for a client", start=(("message_server", ()),)),
+    "client_waiting": ProcessScenario(
+        "the server holds its reply for 6 s while one client waits", start=(("message_server", ("6000",)), ("client_a", ("a",)))),
+    "two_clients_waiting": ProcessScenario(
+        "the server holds its reply for 6 s: one client waits for it, a second queues behind",
+        start=(("message_server", ("6000",)), ("client_a", ("a",)), ("client_b", ("b",)))),
+}
+# A program of a given name runs once at a time on the target, so the two clients are the same sample under two names.
+_PROCESS_PROGRAMS = {"message_server": "message_server", "client_a": "message_client", "client_b": "message_client"}
+
+
+async def capture_processes(runner: Runner, samples: str | Path, max_lines: int = 200) -> dict[str, Any]:
+    """Record the target's process listing as qnx_processes asks for it, once per scenario in ``PROCESS_SCENARIOS``.
+
+    The sample programs are started in the background on the target, as the scenario says, and removed again
+    afterwards. ``samples`` is the folder holding the built sample projects. Raw output is scrubbed and verified.
+    """
+    from ..context import ToolContext
+    from ..tools.core import processes, run
+
+    root = Path(samples).resolve()
+    sources = {name: root / project / "nto" / "x86_64" / "o" / project for name, project in _PROCESS_PROGRAMS.items()}
+    missing = [str(p.relative_to(root)) for p in sources.values() if not p.is_file()]
+    if missing:
+        raise ValueError(f"build the sample projects first (qnx_build); missing {missing[0]} and possibly more under {root}")
+    alias = target_alias()
+    meta: dict[str, Any] = {"tool": "capture_fixture", "captured": datetime.date.today().isoformat(),
+                            "note": "qnx_processes run on the real target with the sample programs; see each call's scenario and how"}
+    version = target_os_version((await ssh_run(runner, "uname", alias=alias, timeout=30)).stdout)
+    if version:
+        meta["sdp_version"] = version
+        meta["target_os"] = "QNX"
+    calls: list[dict[str, Any]] = []
+    previous_settle = run.SETTLE_S
+    run.SETTLE_S = 0.2  # the scenarios are about timing: report as soon as a program is up
+    await _clean_target(runner, alias)
+    try:
+        with tempfile.TemporaryDirectory(prefix="qda-processes-") as tmp:
+            workspace = Path(tmp)
+            (workspace / "bin").mkdir()
+            for name, source in sources.items():
+                shutil.copy(source, workspace / "bin" / name)
+            for name, scenario in PROCESS_SCENARIOS.items():
+                for program, args in scenario.start:
+                    await run.make(ToolContext(runner, workspace=workspace))(
+                        binary=f"bin/{program}", args=list(args), timeout_s=40, background=True)
+                rec = RecordingRunner(runner)
+                await processes.make(ToolContext(rec, workspace=workspace))()
+                await ssh_run(rec, "pidin", alias=alias, timeout=20)  # plain `pidin`: what an agent would see without the tool
+                calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
+                await _clean_target(runner, alias)
+    finally:
+        run.SETTLE_S = previous_settle
         await _clean_target(runner, alias)
     return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines)
 

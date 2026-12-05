@@ -8,6 +8,7 @@ The target is the user's ssh host alias; no tool parameter chooses a host, user 
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 import shlex
@@ -80,6 +81,9 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     RemoteTemplate("uname", "uname -a"),
     RemoteTemplate("pidin", "pidin"),
     RemoteTemplate("pidin_info", "pidin info"),
+    # One row per thread, comma-separated, name last and not cut at 28 characters (the default format cuts it):
+    # pid, tid, priority, state, what it is blocked on (empty when nothing), program path.
+    RemoteTemplate("pidin_table", 'pidin -F "%a,%b,%p,%J,%B,%n"'),
     RemoteTemplate("slog2info", "slog2info"),
     RemoteTemplate("df", "df -h"),
     RemoteTemplate("mount", "mount"),
@@ -149,6 +153,29 @@ async def ssh_run(
         ssh_argv(alias or target_alias(), command, log_level), env=ssh_environment(), stdin=stdin, timeout=timeout,
         cwd=tempfile.gettempdir(),
     )
+
+
+SSH_FAILED = 255  # ssh's own exit code for a connection problem
+
+
+async def ssh_run_retrying(
+    runner: Runner,
+    template: str,
+    *,
+    retry: bool = True,
+    pause: float = 1.0,
+    **kwargs: object,
+) -> RunResult:
+    """``ssh_run``, tried once more when ssh itself fails (exit 255 and no output).
+
+    The target now and then refuses a connection. Use it for steps that are safe to repeat (copying, listing,
+    stopping, reading); pass ``retry=False`` for anything that must not run twice, such as starting a program.
+    """
+    result = await ssh_run(runner, template, **kwargs)  # type: ignore[arg-type]
+    if retry and result.returncode == SSH_FAILED and not result.stdout.strip():
+        await asyncio.sleep(pause)
+        result = await ssh_run(runner, template, **kwargs)  # type: ignore[arg-type]
+    return result
 
 
 _OS_VERSION = re.compile(r"^QNX\s+\S+\s+(\d+\.\d+\.\d+)\b")

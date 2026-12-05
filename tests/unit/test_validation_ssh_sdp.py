@@ -82,6 +82,13 @@ def test_render_validates_and_quotes():
         ssh.TEMPLATES["echo_ok"].render(extra="x")
 
 
+def test_the_process_table_template_is_one_fixed_command_without_parameters():
+    template = ssh.TEMPLATES["pidin_table"]
+    assert template.render() == 'pidin -F "%a,%b,%p,%J,%B,%n"' and not template.slots
+    with pytest.raises(ssh.TemplateError):
+        template.render(name="x")  # nothing a caller passes can reach this command
+
+
 def test_the_run_templates_render_exactly_what_the_target_is_meant_to_get():
     t = ssh.TEMPLATES
     assert t["run_timed"].render(seconds="30", path="/tmp/app", args=[]) == "timeout -s KILL 30 /tmp/app"

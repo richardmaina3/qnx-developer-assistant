@@ -4,6 +4,7 @@
     python scripts/capture_fixture.py my-tool --templates uname pidin
     python scripts/capture_fixture.py build-scenarios --build <path to a QNX project>
     python scripts/capture_fixture.py run-scenarios --run target/samples
+    python scripts/capture_fixture.py processes-scenarios --processes target/samples
 
 Only the fixed ssh templates in qnx_dev_assistant.qnx.ssh are run (with --build, the build
 runs on a temporary copy of the project; with --run, the sample programs are copied to /tmp
@@ -20,7 +21,7 @@ import sys
 from pathlib import Path
 
 from qnx_dev_assistant.fixtures.capture import (
-    DEFAULT_TEMPLATES, capture_build, capture_failures, capture_run, capture_target, write_fixture,
+    DEFAULT_TEMPLATES, capture_build, capture_failures, capture_processes, capture_run, capture_target, write_fixture,
 )
 from qnx_dev_assistant.fixtures.scrub import ScrubError
 from qnx_dev_assistant.qnx.runner import CommandRunner
@@ -43,9 +44,15 @@ def main() -> int:
                         help="instead run qnx_run on your running target for each scenario in RUN_SCENARIOS, using the built "
                              "projects in this samples folder (target/samples); the programs are copied to /tmp on the "
                              "target and removed afterwards")
+    parser.add_argument("--processes", metavar="SAMPLES",
+                        help="instead record the process listing on your running target for each scenario in PROCESS_SCENARIOS, "
+                             "starting the built sample programs in this folder (target/samples) in the background; they are "
+                             "copied to /tmp on the target and removed afterwards")
     args = parser.parse_args()
     try:
-        if args.run:
+        if args.processes:
+            fixture = asyncio.run(capture_processes(CommandRunner(), args.processes, max_lines=args.max_lines))
+        elif args.run:
             fixture = asyncio.run(capture_run(CommandRunner(), args.run, max_lines=args.max_lines))
         elif args.build:
             fixture = asyncio.run(capture_build(CommandRunner(), args.build, max_lines=args.max_lines))

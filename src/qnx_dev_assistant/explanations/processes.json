@@ -1,0 +1,79 @@
+[
+  {
+    "id": "state-receive",
+    "pattern": "\\bRECEIVE\\b",
+    "cause": "RECEIVE: waiting in MsgReceive for a client's message; what an idle server looks like.",
+    "next": "Normal. The number is the channel it listens on.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_server"}
+  },
+  {
+    "id": "state-send",
+    "pattern": "\\bSEND\\b",
+    "cause": "SEND: sent a message the server has not picked up yet; queued behind other clients.",
+    "next": "The server is busy: see waiting_on.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "two_clients_waiting"}
+  },
+  {
+    "id": "state-reply",
+    "pattern": "\\bREPLY\\b",
+    "cause": "REPLY: the server has this thread's message and has not answered yet (the thread waits for MsgReply).",
+    "next": "If the server in waiting_on is sleeping or stuck, every client waits.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "client_waiting"}
+  },
+  {
+    "id": "state-nanosleep",
+    "pattern": "\\bNANOSLEEP\\b",
+    "cause": "NANOSLEEP: sleeping for a set time (a sleep or delay call).",
+    "next": "It runs again when the time is up.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "client_waiting"}
+  },
+  {
+    "id": "state-sigwaitinfo",
+    "pattern": "\\bSIGWAITINFO\\b",
+    "cause": "SIGWAITINFO: waiting for a signal; typical for a main thread that leaves the work to other threads.",
+    "next": "Normal for many servers.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-sem",
+    "pattern": "\\bSEM\\b",
+    "cause": "SEM: waiting on a semaphore until another thread releases it.",
+    "next": "If it never changes, look for the thread that should post it.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-condvar",
+    "pattern": "\\bCONDVAR\\b",
+    "cause": "CONDVAR: waiting on a condition variable until another thread signals it.",
+    "next": "Normal for worker threads waiting for work.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-sigsuspend",
+    "pattern": "\\bSIGSUSPEND\\b",
+    "cause": "SIGSUSPEND: paused until a signal arrives; a shell waiting for a program it started looks like this.",
+    "next": "Normal.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-intr",
+    "pattern": "\\bINTR\\b",
+    "cause": "INTR: waiting for a hardware interrupt, as a driver's interrupt handler does.",
+    "next": "Normal for drivers.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-ready",
+    "pattern": "\\bREADY\\b",
+    "cause": "READY: can run and waits for a CPU.",
+    "next": "Brief and normal; staying READY while others run means higher priorities hold it back.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  },
+  {
+    "id": "state-running",
+    "pattern": "\\bRUNNING\\b",
+    "cause": "RUNNING: running on a CPU right now.",
+    "next": "At most one thread per CPU is RUNNING.",
+    "evidence": {"fixture": "processes-scenarios.json", "scenario": "idle_target"}
+  }
+]
