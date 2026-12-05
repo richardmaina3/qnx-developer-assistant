@@ -84,6 +84,7 @@ async def capture_failures(runner: Runner, alias: str | None = None, max_lines: 
 class BuildScenario:
     how: str
     source: str | None = None       # replaces the project's only .c file
+    cpp: bool = False               # the source is C++: the .c file is removed and a .cpp file of the same name written
     common_mk: str | None = None    # added to common.mk just before it includes qtargets.mk (which must come last)
     prebuild: bool = False          # build once, unrecorded, so the recorded build finds nothing to do
     clean: bool = False
@@ -115,6 +116,22 @@ BUILD_SCENARIOS: dict[str, BuildScenario] = {
         "a Linux habit: LIBS+=pthread in common.mk", _HELLO, common_mk="LIBS+=pthread\n"),
     "linux_only_flag": BuildScenario(
         "a Linux habit: LDFLAGS+=-lpthread in common.mk", _HELLO, common_mk="LDFLAGS+=-lpthread\n"),
+    # The same tool on a C++ project (the project's .c file becomes a .cpp file): C++ messages are longer and
+    # name things differently (std::__2::vector, Widget::draw()), so the reading of errors and the hints are
+    # checked against what the compiler and linker really print for C++.
+    "cpp_clean_build": BuildScenario(
+        "a C++ project built from nothing", '#include <cstdio>\nint main() {\n    std::puts("Hello QNX!");\n    return 0;\n}\n', cpp=True),
+    "cpp_compile_error": BuildScenario(
+        "C++: an undeclared name and a missing semicolon",
+        '#include <cstdio>\nint main() {\n    int x = undefined_thing;\n    return x\n}\n', cpp=True),
+    "cpp_missing_epoll_header": BuildScenario(
+        "C++, a Linux habit: #include <sys/epoll.h>", '#include <sys/epoll.h>\nint main() {\n    return 0;\n}\n', cpp=True),
+    "cpp_undefined_method": BuildScenario(
+        "C++: a member function that is declared and called but defined nowhere",
+        'struct Widget {\n    void draw();\n};\nint main() {\n    Widget w;\n    w.draw();\n    return 0;\n}\n', cpp=True),
+    "cpp_template_error": BuildScenario(
+        "C++: a standard-library call with the wrong argument type",
+        '#include <vector>\nint main() {\n    std::vector<int> v;\n    v.push_back("text");\n    return 0;\n}\n', cpp=True),
 }
 _NOT_COPIED = shutil.ignore_patterns(".vscode", ".git")
 
@@ -159,7 +176,11 @@ async def capture_build(runner: Runner, project: str | Path, max_lines: int = 20
             work = Path(tmp) / "project"
             _fresh_copy(source, work)
             if scenario.source is not None:
-                (next(work.glob("*.c"))).write_text(scenario.source, encoding="utf-8")
+                c_file = next(work.glob("*.c"))
+                if scenario.cpp:
+                    c_file.unlink()
+                    c_file = c_file.with_suffix(".cpp")
+                c_file.write_text(scenario.source, encoding="utf-8")
             if scenario.remove:
                 for gone in work.glob(scenario.remove):
                     gone.unlink()

@@ -125,7 +125,7 @@ Tests that need a real SDP skip themselves when none is installed.
 | Tool | Code | QNX commands | Real captured output |
 |---|---|---|---|
 | `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
-| `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output, including errors that only happen on QNX |
+| `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output for C and C++ projects, including errors that only happen on QNX |
 | `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
 
 More rows are added as tools are built.

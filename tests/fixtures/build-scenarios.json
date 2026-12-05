@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "capture_fixture",
-    "captured": "2026-12-03",
+    "captured": "2026-12-05",
     "note": "qnx_build run on a copy of a real project; see each call's scenario and how",
     "sdp_version": "8.0"
   },
@@ -319,6 +319,136 @@
       "timed_out": false,
       "scenario": "linux_only_flag",
       "how": "a Linux habit: LDFLAGS+=-lpthread in common.mk"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/q++ -Vgcc_ntox86_64        -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/x86_64/o/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "cpp_clean_build",
+      "how": "a C++ project built from nothing"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 0,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/q++ -Vgcc_ntoaarch64 -Wl,--no-keep-memory        -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID  <PROJECT>/nto/aarch64/o-le/helloWorld <PROJECT>/helloWorld.use \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "cpp_clean_build",
+      "how": "a C++ project built from nothing"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp: In function 'int main()':\n<PROJECT>/helloWorld.cpp:3:13: error: 'undefined_thing' was not declared in this scope\n    3 |     int x = undefined_thing;\n      |             ^~~~~~~~~~~~~~~\n<PROJECT>/helloWorld.cpp:4:13: error: expected ';' before '}' token\n    4 |     return x\n      |             ^\n      |             ;\n    5 | }\n      | ~            \ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_compile_error",
+      "how": "C++: an undeclared name and a missing semicolon"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp: In function 'int main()':\n<PROJECT>/helloWorld.cpp:3:13: error: 'undefined_thing' was not declared in this scope\n    3 |     int x = undefined_thing;\n      |             ^~~~~~~~~~~~~~~\n<PROJECT>/helloWorld.cpp:4:13: error: expected ';' before '}' token\n    4 |     return x\n      |             ^\n      |             ;\n    5 | }\n      | ~            \ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_compile_error",
+      "how": "C++: an undeclared name and a missing semicolon"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp:1:10: fatal error: sys/epoll.h: No such file or directory\n    1 | #include <sys/epoll.h>\n      |          ^~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_missing_epoll_header",
+      "how": "C++, a Linux habit: #include <sys/epoll.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp:1:10: fatal error: sys/epoll.h: No such file or directory\n    1 | #include <sys/epoll.h>\n      |          ^~~~~~~~~~~~~\ncompilation terminated.\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_missing_epoll_header",
+      "how": "C++, a Linux habit: #include <sys/epoll.h>"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/x86_64/o/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/q++ -Vgcc_ntox86_64        -o <PROJECT>/nto/x86_64/o/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/lib -LC:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/x86_64/usr/lib        \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\x86_64-pc-nto-qnx8.0.0-ld: helloWorld.o: in function `main':\r\nhelloWorld.cpp:(.text.startup+0x1e): undefined reference to `Widget::draw()'\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/x86_64/o/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_undefined_method",
+      "how": "C++: a member function that is declared and called but defined nowhere"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/rm -f  <PROJECT>/nto/aarch64/o-le/helloWorld\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/q++ -Vgcc_ntoaarch64 -Wl,--no-keep-memory        -o <PROJECT>/nto/aarch64/o-le/helloWorld    helloWorld.o  -L. -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -LC:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,C:/Users/<USER>/qnx800/target/qnx/aarch64le/usr/lib      -EL     \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "C:\\Users\\<USER>\\qnx800\\host\\win64\\x86_64\\usr\\bin\\aarch64-unknown-nto-qnx8.0.0-ld: helloWorld.o: in function `main':\r\nhelloWorld.cpp:(.text.startup+0x20): undefined reference to `Widget::draw()'\r\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qtargets.mk:48: <PROJECT>/nto/aarch64/o-le/helloWorld] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_undefined_method",
+      "how": "C++: a member function that is declared and called but defined nowhere"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/x86_64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/x86_64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/x86_64/o'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -DNDEBUG   -I. -I<PROJECT>/nto/x86_64/o -I<PROJECT>/nto/x86_64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/x86_64/o'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/x86_64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp: In function 'int main()':\n<PROJECT>/helloWorld.cpp:4:16: error: no matching function for call to 'push_back(const char [5])'\n    4 |     v.push_back(\"text\");\n      |     ~~~~~~~~~~~^~~~~~~~\nIn file included from <PROJECT>/helloWorld.cpp:1:\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1461:1: note: candidate: 'void std::__2::vector<_Tp, _Alloc>::push_back(const_reference) [with _Tp = int; _Allocator = std::__2::allocator<int>; const_reference = const int&]' (near match)\n 1461 | vector<_Tp, _Allocator>::push_back(const_reference __x) {\n      | ^~~~~~~~~~~~~~~~~~~~~~~\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1461:1: note:   conversion of argument 1 would be ill-formed:\n<PROJECT>/helloWorld.cpp:4:17: error: invalid conversion from 'const char*' to 'std::__2::vector<int>::value_type' {aka 'int'} [-fpermissive]\n    4 |     v.push_back(\"text\");\n      |                 ^~~~~~\n      |                 |\n      |                 const char*\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1473:65: note: candidate: 'void std::__2::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = int; _Allocator = std::__2::allocator<int>; value_type = int]' (near match)\n 1473 | _LIBCPP_CONSTEXPR_SINCE_CXX20 inline _LIBCPP_HIDE_FROM_ABI void vector<_Tp, _Allocator>::push_back(value_type&& __x) {\n      |                                                                 ^~~~~~~~~~~~~~~~~~~~~~~\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1473:65: note:   conversion of argument 1 would be ill-formed:\n<PROJECT>/helloWorld.cpp:4:17: error: invalid conversion from 'const char*' to 'std::__2::vector<int>::value_type' {aka 'int'} [-fpermissive]\n    4 |     v.push_back(\"text\");\n      |                 ^~~~~~\n      |                 |\n      |                 const char*\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_template_error",
+      "how": "C++: a standard-library call with the wrong argument type"
+    },
+    {
+      "argv": [
+        "make",
+        "-C",
+        "nto/aarch64"
+      ],
+      "returncode": 2,
+      "stdout": "make.EXE: Entering directory '<PROJECT>/nto/aarch64'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/make.EXE -j 1 -Co-le -fMakefile \r\nmake.EXE[1]: Entering directory '<PROJECT>/nto/aarch64/o-le'\r\nC:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -DNDEBUG   -I. -I<PROJECT>/nto/aarch64/o-le -I<PROJECT>/nto/aarch64 -I<PROJECT>/nto -I<PROJECT> -IC:/Users/<USER>/qnx800/target/qnx/usr/include -IC:/Users/<USER>/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,helloWorld.o -Wc,-MMD -Wc,-MP -Wc,-MF,helloWorld.dep <PROJECT>/helloWorld.cpp \r\nmake.EXE[1]: Leaving directory '<PROJECT>/nto/aarch64/o-le'\r\nmake.EXE: Leaving directory '<PROJECT>/nto/aarch64'\r\n",
+      "stderr": "<PROJECT>/helloWorld.cpp: In function 'int main()':\n<PROJECT>/helloWorld.cpp:4:16: error: no matching function for call to 'push_back(const char [5])'\n    4 |     v.push_back(\"text\");\n      |     ~~~~~~~~~~~^~~~~~~~\nIn file included from <PROJECT>/helloWorld.cpp:1:\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1461:1: note: candidate: 'void std::__2::vector<_Tp, _Alloc>::push_back(const_reference) [with _Tp = int; _Allocator = std::__2::allocator<int>; const_reference = const int&]' (near match)\n 1461 | vector<_Tp, _Allocator>::push_back(const_reference __x) {\n      | ^~~~~~~~~~~~~~~~~~~~~~~\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1461:1: note:   conversion of argument 1 would be ill-formed:\n<PROJECT>/helloWorld.cpp:4:17: error: invalid conversion from 'const char*' to 'std::__2::vector<int>::value_type' {aka 'int'} [-fpermissive]\n    4 |     v.push_back(\"text\");\n      |                 ^~~~~~\n      |                 |\n      |                 const char*\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1473:65: note: candidate: 'void std::__2::vector<_Tp, _Alloc>::push_back(value_type&&) [with _Tp = int; _Allocator = std::__2::allocator<int>; value_type = int]' (near match)\n 1473 | _LIBCPP_CONSTEXPR_SINCE_CXX20 inline _LIBCPP_HIDE_FROM_ABI void vector<_Tp, _Allocator>::push_back(value_type&& __x) {\n      |                                                                 ^~~~~~~~~~~~~~~~~~~~~~~\nC:/Users/<USER>/qnx800/target/qnx/usr/include/c++/v1/vector:1473:65: note:   conversion of argument 1 would be ill-formed:\n<PROJECT>/helloWorld.cpp:4:17: error: invalid conversion from 'const char*' to 'std::__2::vector<int>::value_type' {aka 'int'} [-fpermissive]\n    4 |     v.push_back(\"text\");\n      |                 ^~~~~~\n      |                 |\n      |                 const char*\ncc: C:/Users/<USER>/qnx800/host/win64/x86_64/usr/lib/gcc/aarch64-unknown-nto-qnx8.0.0/12.2.0/cc1plus caught signal 1\r\nmake.EXE[1]: *** [C:/Users/<USER>/qnx800/target/qnx/usr/include/mk/qrules.mk:85: helloWorld.o] Error 1\r\nmake.EXE: *** [recurse.mk:134: all] Error 2\r\n",
+      "timed_out": false,
+      "scenario": "cpp_template_error",
+      "how": "C++: a standard-library call with the wrong argument type"
     }
   ]
 }

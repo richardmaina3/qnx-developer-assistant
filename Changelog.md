@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- `qnx_build` is now tested on C++ projects with real captured output: a clean build, a compile error, a missing `sys/epoll.h`, an undefined member function (`Widget::draw()`) and a standard-library error; errors are read with file, line and column and the QNX hints apply as for C (`capture_fixture.py --build` records the C++ scenarios too)
 - Added `qnx_run`: copies a built x86_64 program to the target, checks the size, and runs it under the target's own `timeout -s KILL`, in the foreground (exit code and output, with a hint when a killed program printed nothing because its stdout was buffered) or the background (output and exit status in a log file, process ids reported); refuses programs built for aarch64, files that are not programs and paths outside the workspace; one deploy or run at a time; steps that are safe to repeat are tried once more when ssh itself fails
 - Added `QNX_MAX_RUN_SECONDS` (1 to 120, default 60): the longest a program may run; the agent can ask for less, never more; a bad value starts the degraded doctor-only server
 - Added sample programs in `target/samples/` (C++17): `run_modes` (exit 0, exit 3, hang, hang with buffered output) and `message_server` and `message_client` (QNX message passing)

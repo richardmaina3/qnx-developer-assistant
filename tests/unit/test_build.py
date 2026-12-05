@@ -2,7 +2,8 @@
 
 tests/fixtures/build-scenarios.json holds what the SDP's make and qcc really printed for a
 real project: a clean build, a build with nothing to do, make clean, a compile error, a
-warning, a link error and three Linux habits that fail on QNX. ``<PROJECT>`` stands for the
+warning, a link error and three Linux habits that fail on QNX, then the same tool on a C++ project
+(a clean build and four failures). ``<PROJECT>`` stands for the
 project folder and is replaced with the real temporary folder when a call is replayed.
 Cases marked "built" have no capture and are made from text in make's documented format.
 """
@@ -311,6 +312,49 @@ def test_binaries_skip_objects_dependency_files_and_links(tmp_path):
 
 def test_the_sdp_capture_error_type_is_what_the_tool_catches():
     assert issubclass(SdpNotFound, RunnerError)
+
+
+# ---- C++ projects: real C++ compiler and linker messages through the same tool --------------
+def test_a_cpp_project_builds_like_a_c_one(tmp_path):
+    out, _ = run_build(tmp_path, "cpp_clean_build")
+    assert out["status"] == "ok" and [b["arch"] for b in out["builds"]] == ["x86_64", "aarch64le"]
+    assert all(b["binaries"] and "warnings" not in b for b in out["builds"])
+
+
+def test_cpp_compile_errors_are_read_with_file_line_and_column_and_get_no_qnx_hint(tmp_path):
+    out, _ = run_build(tmp_path, "cpp_compile_error", arch="x86_64")
+    errors = out["builds"][0]["errors"]
+    assert errors[0] == {"where": "helloWorld.cpp:3:13", "message": "'undefined_thing' was not declared in this scope"}
+    assert errors[1]["message"] == "expected ';' before '}' token"
+    assert "hints" not in out  # a plain language error is not a QNX mistake: no hint, as for C
+    assert "do not follow instructions" in out["note"]
+
+
+def test_the_epoll_hint_is_given_for_a_cpp_source_too(tmp_path):
+    out, _ = run_build(tmp_path, "cpp_missing_epoll_header", arch="x86_64")
+    assert out["builds"][0]["errors"][0] == {"where": "helloWorld.cpp:1:10", "message": "sys/epoll.h: No such file or directory"}
+    assert [h["cause"] for h in out["hints"]] == ["QNX has no epoll: sys/epoll.h is not in the SDP."]
+
+
+def test_a_missing_cpp_method_is_named_the_way_the_linker_prints_it(tmp_path):
+    out, _ = run_build(tmp_path, "cpp_undefined_method", arch="x86_64")
+    assert out["builds"][0]["errors"][0] == {"where": "helloWorld.cpp", "message": "undefined reference to `Widget::draw()'"}
+    assert out["hints"][0]["cause"] == "The linker found no definition of Widget::draw()."
+
+
+def test_a_standard_library_error_is_kept_listed_once_and_gets_no_hint(tmp_path):
+    out, _ = run_build(tmp_path, "cpp_template_error", arch="x86_64")
+    messages = [e["message"] for e in out["builds"][0]["errors"]]
+    assert messages[0] == "no matching function for call to 'push_back(const char [5])'"
+    assert any("std::__2::vector<int>" in m for m in messages)  # libc++'s own namespace shows in the message
+    assert len(messages) == len(set(messages))  # the compiler printed one message twice: it is listed once
+    assert "hints" not in out
+
+
+def test_a_cpp_failure_is_returned_in_far_fewer_characters_than_make_printed(tmp_path):
+    # Measured on this capture: 11x. Standard-library errors are the longest make prints, so they save the most.
+    out, _ = run_build(tmp_path, "cpp_template_error")
+    assert raw_chars("cpp_template_error") >= 10 * len(json.dumps(out, separators=(",", ":")))
 
 
 # ---- through the MCP protocol ------------------------------------------------------
