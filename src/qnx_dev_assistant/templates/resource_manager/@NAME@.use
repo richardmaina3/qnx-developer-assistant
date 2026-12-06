@@ -1,0 +1,7 @@
+%C - a QNX resource manager that serves /dev/@NAME@
+
+Syntax: @NAME@
+
+  Registers the path /dev/@NAME@ and keeps running until it is stopped. Reading the device
+  returns its text (at first "hello from @NAME@"); writing to the device replaces the text.
+  Try it from another shell: cat /dev/@NAME@ and echo new text > /dev/@NAME@. Needs root.

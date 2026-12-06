@@ -48,7 +48,7 @@ def test_server_lists_the_tools_with_explicit_annotations_and_instructions():
 
     instructions, tools, data = asyncio.run(go())
     assert instructions == INSTRUCTIONS and len(INSTRUCTIONS) < 2000
-    assert [t.name for t in tools] == ["qnx_build", "qnx_doctor", "qnx_logs", "qnx_processes", "qnx_run"]
+    assert [t.name for t in tools] == ["qnx_build", "qnx_doctor", "qnx_logs", "qnx_new_project", "qnx_processes", "qnx_run"]
     by_name = {t.name: t.annotations for t in tools}
     assert by_name["qnx_processes"].read_only_hint is True  # it only reads the target's process list
     run_hints = by_name["qnx_run"]  # copies a program to the target and runs it: changes the target, but destroys nothing
@@ -113,7 +113,7 @@ def test_real_stdio_server_lists_tools_and_keeps_stdout_clean():
         async with Client(stdio_params()) as c:
             return [t.name for t in (await c.list_tools()).tools]
 
-    assert asyncio.run(go()) == ["qnx_build", "qnx_doctor", "qnx_logs", "qnx_processes", "qnx_run"]
+    assert asyncio.run(go()) == ["qnx_build", "qnx_doctor", "qnx_logs", "qnx_new_project", "qnx_processes", "qnx_run"]
 
 
 def test_real_stdio_server_in_degraded_mode_still_connects():

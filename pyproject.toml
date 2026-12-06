@@ -22,7 +22,7 @@ qnx-dev-assistant = "qnx_dev_assistant.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-qnx_dev_assistant = ["explanations/*.json"]
+qnx_dev_assistant = ["explanations/*.json", "templates/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

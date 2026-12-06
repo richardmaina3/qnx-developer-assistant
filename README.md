@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build`, `qnx_run`, `qnx_processes` and `qnx_logs` tools exist and are tested; the other tool below is planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build`, `qnx_run`, `qnx_processes`, `qnx_logs` and `qnx_new_project` tools exist and are tested. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
 ## Why this exists
 QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
@@ -28,7 +28,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 | `qnx_run` | built | `ssh`, `timeout`, `slay`, `tail` | Copy a built program to the target and run it, in the foreground or the background; return the exit code and output |
 | `qnx_processes` | built | `pidin` | List processes and threads, name the process each waiting thread waits on, and explain QNX thread states |
 | `qnx_logs` | built | `slog2info` | What the target's system log recorded since your last run, without the noise: warnings and errors, plus a count of what new programs logged below that; one program's lines by name or process id; a cursor for new lines |
-| `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
+| `qnx_new_project` | built | `qcc`, `make` | Start from a template and build it for both architectures: a first program, a message-passing server and client, or a resource manager that serves a `/dev` path |
 
 Per-tool pages are generated from the tool specs in [docs/tool-reference/](docs/tool-reference/).
 
@@ -127,6 +127,7 @@ Tests that need a real SDP skip themselves when none is installed.
 | `qnx_doctor` | [`tools/core/doctor.py`](src/qnx_dev_assistant/tools/core/doctor.py) | `qnxsdp-env`, `qcc`, `make`; `ssh` to the target for `uname`, `slog2info` | [`target-basic.json`](tests/fixtures/target-basic.json): `uname -a` reports `QNX ... 8.0.0 ... x86_64`; [`target-failures.json`](tests/fixtures/target-failures.json): real ssh errors |
 | `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output for C and C++ projects, including errors that only happen on QNX |
 | `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
+| `qnx_new_project` | [`tools/core/new_project.py`](src/qnx_dev_assistant/tools/core/new_project.py), [`templates/`](src/qnx_dev_assistant/templates/) | the QNX recursive-make layout and `<name>.use` file; the templates call `name_attach`, `MsgReceive`, `MsgReply`, `name_open`, `MsgSend` and `resmgr_attach` with `iofunc`; built with `qnx_build` (`make`, `qcc`) | [`test_new_project_live.py`](tests/unit/test_new_project_live.py): each template builds for x86_64 and aarch64le with no warnings and runs on the QNX 8.0 target (greeting and OS, a message exchanged, `/dev/<name>` read and written) |
 | `qnx_processes` | [`tools/core/processes.py`](src/qnx_dev_assistant/tools/core/processes.py) | `pidin` on the target, read for QNX thread states (`RECEIVE`, `SEND`, `REPLY`) and the process each waits on | [`processes-scenarios.json`](tests/fixtures/processes-scenarios.json): `pidin` listings captured while a message-passing server and clients ran |
 | `qnx_logs` | [`tools/core/logs.py`](src/qnx_dev_assistant/tools/core/logs.py), [`target/samples/log_writer`](target/samples/log_writer) | `slog2info -S -t` on the target (QNX system logger, slogger2), cut with `awk`; `pidin` start times; the sample writes with `slog2_register` and `slog2f` | [`logs-scenarios.json`](tests/fixtures/logs-scenarios.json): the target's own log, including USB lines that repeat all the time and boot-time driver lines logged at `ERROR` that are normal, and the sample's lines when it worked, failed, crashed and kept running |
 

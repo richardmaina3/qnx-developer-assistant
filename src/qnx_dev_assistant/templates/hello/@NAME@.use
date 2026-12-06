@@ -1,0 +1,6 @@
+%C - a first program for QNX 8.0
+
+Syntax: @NAME@ [who]
+
+  Prints a greeting for "who" (default QNX), then its process id and the operating system it
+  runs on. Exits 0; exits 2 when given more than one argument or -h.

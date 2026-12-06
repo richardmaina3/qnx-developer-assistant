@@ -1,0 +1,7 @@
+%C - QNX message-passing server
+
+Syntax: @NAME@_server [reply_delay_ms]
+
+  Registers the name "@NAME@" and answers each message from @NAME@_client with
+  "pong: <text>". The optional delay (milliseconds) is applied before each reply, which keeps
+  the client waiting in the REPLY-blocked state.

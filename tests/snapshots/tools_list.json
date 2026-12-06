@@ -144,6 +144,48 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Start a QNX project from a template and build it for x86_64 and aarch64le: hello (layout and a first program), message_passing (a server and a client using MsgSend and MsgReply) or resource_manager (a /dev/<name> device). Writes inside the workspace and never overwrites. Returns what to edit and what to run next.",
+    "inputSchema": {
+      "properties": {
+        "build": {
+          "default": true,
+          "description": "Build it for both architectures after writing it",
+          "title": "Build",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Project name: lowercase letters, digits, underscores; at most 24",
+          "pattern": "^[a-z][a-z0-9_]{0,23}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "template": {
+          "description": "hello, message_passing (a server and a client) or resource_manager",
+          "enum": [
+            "hello",
+            "message_passing",
+            "resource_manager"
+          ],
+          "title": "Template",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template",
+        "name"
+      ],
+      "title": "qnx_new_projectArguments",
+      "type": "object"
+    },
+    "name": "qnx_new_project"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
       "readOnlyHint": true
     },
     "description": "List what is running on the QNX target (pidin): program, thread, priority and state, and which process a waiting thread (SEND, REPLY) is waiting on. By default it shows programs started with qnx_run and the threads waiting on them; use name or state to look at the rest. Each state shown is explained.",
