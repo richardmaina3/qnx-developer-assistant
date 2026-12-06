@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import json
 import os
@@ -10,6 +11,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
+from unittest import mock
 
 from ..qnx.replay import RecordingRunner
 from ..qnx.runner import Runner
@@ -218,8 +220,10 @@ class RunScenario:
     timeout_s: int = 10
     background: bool = False
     setup: tuple[tuple[str, tuple[str, ...], int, bool], ...] = ()  # (binary, args, timeout_s, background) run first, not recorded
+    variant: str = ""               # "object_file": sent past the tool's own check; "wrong_loader": a patched copy of run_modes
 
 
+_LOADER = b"/usr/lib/ldqnx-64.so.2"  # the program interpreter every dynamically linked QNX x86_64 program names
 _MODES = "run_modes/nto/x86_64/o/run_modes"
 _SERVER = "message_server/nto/x86_64/o/message_server"
 _CLIENT = "message_client/nto/x86_64/o/message_client"
@@ -235,8 +239,16 @@ RUN_SCENARIOS: dict[str, RunScenario] = {
     "client_without_server": RunScenario("the client with no server running: it retries about 3 s, then exits 1", _CLIENT, (), 10),
     "background_quick_exit": RunScenario("a program started in the background that ends within the 2 s wait", _MODES, ("ok",), 10, background=True),
     "background_hang": RunScenario("a background program whose 1 s limit ends during the 2 s wait", _MODES, ("hang",), 1, background=True),
+    # What the target says to files that are not QNX programs. The tool refuses an object file before the target
+    # sees it, so that scenario is sent past the check on purpose, to record the message the target gives.
+    "object_file": RunScenario(
+        "an object file, sent to the target on purpose past the tool's own check to record what the target says",
+        _MODES + ".o", (), 5, variant="object_file"),
+    "wrong_loader": RunScenario(
+        "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
+        "bin/wrong_loader", ("ok",), 5, variant="wrong_loader"),
 }
-_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b")
+_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader")
 
 
 async def _clean_target(runner: Runner, alias: str) -> None:
@@ -257,7 +269,7 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200)
     from ..tools.core import run
 
     root = Path(samples).resolve()
-    missing = [s.binary for s in RUN_SCENARIOS.values() if not (root / s.binary).is_file()]
+    missing = [s.binary for s in RUN_SCENARIOS.values() if s.variant != "wrong_loader" and not (root / s.binary).is_file()]
     if missing:
         raise ValueError(f"build the sample projects first (qnx_build); missing {sorted(set(missing))[0]} and possibly more under {root}")
     alias = target_alias()
@@ -274,8 +286,18 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200)
             for binary, args, seconds, background in scenario.setup:
                 await run.make(ToolContext(runner, workspace=root))(binary=binary, args=list(args), timeout_s=seconds, background=background)
             rec = RecordingRunner(runner)
-            await run.make(ToolContext(rec, workspace=root))(
-                binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s, background=scenario.background)
+            with tempfile.TemporaryDirectory(prefix="qda-run-") as tmp, contextlib.ExitStack() as stack:
+                workspace = root
+                if scenario.variant == "wrong_loader":  # a copy of run_modes that names a loader the target does not have
+                    program = (root / _MODES).read_bytes()
+                    patched = Path(tmp) / scenario.binary
+                    patched.parent.mkdir()
+                    patched.write_bytes(program.replace(_LOADER, b"/lib/ld-linux.so.2".ljust(len(_LOADER), b"\0")))
+                    workspace = Path(tmp)
+                elif scenario.variant == "object_file":  # past the pre-flight check, so the target itself is asked
+                    stack.enter_context(mock.patch.object(run, "_locate", lambda ctx, b, background: (root / b, Path(b).name)))
+                await run.make(ToolContext(rec, workspace=workspace))(
+                    binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s, background=scenario.background)
             calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
             await _clean_target(runner, alias)
     finally:

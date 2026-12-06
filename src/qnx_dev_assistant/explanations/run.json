@@ -1,0 +1,16 @@
+[
+  {
+    "id": "exec-format-error",
+    "pattern": "Exec format error",
+    "cause": "The target cannot run this file: it is not a program built for QNX on x86_64 (it may be an object file or built for another system).",
+    "next": "Build with qnx_build and pass the program it lists, not a .o file. A program built outside the QNX SDP will not run here.",
+    "evidence": {"fixture": "run-scenarios.json", "scenario": "object_file"}
+  },
+  {
+    "id": "missing-loader-or-library",
+    "pattern": "Can't access shared library",
+    "cause": "The program asks for a loader or shared library the target does not have, as a program built for another operating system does.",
+    "next": "Build it for QNX with qnx_build. If it links a shared library, that library must exist on the target (for example in /system/lib).",
+    "evidence": {"fixture": "run-scenarios.json", "scenario": "wrong_loader"}
+  }
+]

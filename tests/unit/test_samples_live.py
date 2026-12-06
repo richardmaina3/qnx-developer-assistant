@@ -133,3 +133,10 @@ def test_an_idle_server_is_receive_blocked_and_a_waiting_client_is_reply_blocked
     thread = client["threads"][0]
     assert thread["state"] == "REPLY" and thread["waiting_on"] == f"message_server (pid {server['pid']})"
     assert any(e.startswith("REPLY:") for e in waiting["explain"])
+
+
+def test_the_object_file_the_compiler_leaves_beside_a_program_is_refused_and_the_program_is_suggested(built):
+    workspace, _ = built
+    out = asyncio.run(run.make(ToolContext(CommandRunner(), workspace=workspace))(binary="run_modes/nto/x86_64/o/run_modes.o"))
+    assert out["status"] == "error" and "is an object file" in out["problem"]  # refused before any ssh: no target needed
+    assert out["fix"] == "Pass run_modes/nto/x86_64/o/run_modes instead: it is the linked program."

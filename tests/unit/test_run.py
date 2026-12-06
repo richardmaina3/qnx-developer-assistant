@@ -32,16 +32,17 @@ def remote_size(name):
     return int(listing["stdout"].split()[4])
 
 
-def elf(size, machine=62):
-    """A file that starts like an ELF program for the given machine (62 x86_64, 183 aarch64), padded to size."""
-    head = b"\x7fELF" + bytes([2, 1, 1, 0]) + bytes(8) + bytes(2) + machine.to_bytes(2, "little")
+def elf(size, machine=62, kind=3):
+    """A file that starts like an ELF file of the given machine (62 x86_64, 183 aarch64) and type
+    (1 object file, 2 executable, 3 shared object, which is what a linked QNX program is), padded to size."""
+    head = b"\x7fELF" + bytes([2, 1, 1, 0]) + bytes(8) + kind.to_bytes(2, "little") + machine.to_bytes(2, "little")
     return head + bytes(size - len(head))
 
 
-def place(tmp_path, relative, size=2000, machine=62):
+def place(tmp_path, relative, size=2000, machine=62, kind=3):
     path = tmp_path / relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(elf(size, machine))
+    path.write_bytes(elf(size, machine, kind))
     return path
 
 
@@ -73,6 +74,8 @@ EXPECTED = {
     "client_without_server": {"status": "failed", "exit_code": 1},
     "background_quick_exit": {"status": "ok", "exit_code": 0},
     "background_hang": {"status": "failed", "exit_code": 137},
+    "object_file": {"status": "failed", "exit_code": 126},
+    "wrong_loader": {"status": "failed", "exit_code": 126},
 }
 
 
@@ -100,6 +103,32 @@ def test_a_failing_program_gives_its_exit_code_and_stderr_only(tmp_path):
     out, _ = call_tool(tmp_path, "fail")
     assert out["stderr"] == "run_modes: failing on purpose" and "stdout" not in out
     assert out["exit_code"] == 3 and "timed_out" not in out
+
+
+def test_a_file_the_target_cannot_run_gets_plain_advice_from_the_targets_own_message(tmp_path):
+    out, _ = call_tool(tmp_path, "object_file")
+    assert out["stderr"].endswith("Exec format error") and len(out["hints"]) == 1
+    assert out["hints"][0]["cause"].startswith("The target cannot run this file") and "qnx_build" in out["hints"][0]["next"]
+    out, _ = call_tool(tmp_path, "wrong_loader")
+    assert out["stderr"].endswith("Can't access shared library")
+    assert "loader or shared library" in out["hints"][0]["cause"] and "/system/lib" in out["hints"][0]["next"]
+
+
+def test_programs_that_ran_get_no_hint_even_when_they_failed(tmp_path):
+    for scenario in ("ok", "fail", "usage_error", "hang", "silent_hang", "client_without_server"):
+        out, _ = call_tool(tmp_path, scenario)
+        assert "hints" not in out, scenario
+
+
+def test_a_background_program_the_target_cannot_run_gets_the_same_advice(tmp_path):
+    # built: the log of a background start holds the target's message and the exit line
+    def handler(command):
+        if command.startswith("tail -c"):
+            return result("timeout: exec /tmp/prog: Exec format error\n[exit 126]\n")
+        return target()(command)
+    out, _ = scripted_call(tmp_path, handler, background=True)
+    assert out["status"] == "failed" and out["exit_code"] == 126
+    assert out["hints"][0]["cause"].startswith("The target cannot run this file")
 
 
 def test_a_hang_is_ended_by_the_target_and_keeps_its_line_buffered_output(tmp_path):
@@ -317,6 +346,45 @@ def refused(tmp_path, binary, prepare=None, **params):
 def test_a_program_built_for_aarch64_is_refused_with_the_right_path_to_use(tmp_path):
     out = refused(tmp_path, "p/nto/aarch64/o-le/p", prepare=lambda t: place(t, "p/nto/aarch64/o-le/p", machine=183))
     assert out["status"] == "error" and "aarch64le" in out["problem"] and "nto/x86_64/o/<name>" in out["fix"]
+
+
+def test_an_object_file_is_refused_before_the_target_is_asked_and_the_linked_program_is_suggested(tmp_path):
+    def prepare(t):
+        place(t, "p/nto/x86_64/o/p", kind=3)
+        place(t, "p/nto/x86_64/o/p.o", kind=1)  # what qnx_build leaves beside the program
+    out = refused(tmp_path, "p/nto/x86_64/o/p.o", prepare=prepare)
+    assert out["status"] == "error" and "is an object file" in out["problem"] and "not a program" in out["problem"]
+    assert out["fix"] == "Pass p/nto/x86_64/o/p instead: it is the linked program."
+
+
+def test_an_object_file_without_a_program_beside_it_gets_a_general_pointer(tmp_path):
+    out = refused(tmp_path, "q/other.o", prepare=lambda t: place(t, "q/other.o", kind=1))
+    assert "is an object file" in out["problem"] and "linked program" in out["fix"] and "instead" not in out["fix"]
+
+
+def test_an_object_file_for_the_wrong_architecture_is_still_called_an_object_file(tmp_path):
+    out = refused(tmp_path, "a.o", prepare=lambda t: place(t, "a.o", machine=183, kind=1))
+    assert "is an object file" in out["problem"]
+
+
+@pytest.mark.parametrize("kind, words", [(4, "a core dump"), (0, "not an executable (ELF type 0)"), (7, "not an executable (ELF type 7)")])
+def test_other_elf_files_that_cannot_run_are_refused_by_what_they_are(tmp_path, kind, words):
+    out = refused(tmp_path, "x", prepare=lambda t: place(t, "x", kind=kind))
+    assert words in out["problem"]
+
+
+@pytest.mark.parametrize("kind", [2, 3])
+def test_an_executable_and_a_linked_program_both_pass_the_check(tmp_path, kind):
+    place(tmp_path, "bin/prog", kind=kind)
+    ctx = ToolContext(Scripted(target()), environ={}, workspace=tmp_path)
+    assert asyncio.run(run.make(ctx)(binary="bin/prog"))["status"] == "ok"
+
+
+def test_the_loader_is_not_checked_so_a_program_without_one_is_accepted(tmp_path):
+    # a statically linked QNX program names no loader; the target itself refuses a bad one in under a second
+    assert b"ldqnx" not in elf(2000)
+    out, _ = scripted_call(tmp_path, target())
+    assert out["status"] == "ok"
 
 
 def test_a_file_that_is_not_a_program_is_refused(tmp_path):

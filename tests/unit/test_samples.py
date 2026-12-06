@@ -60,7 +60,7 @@ def test_the_message_block_is_the_same_in_the_server_and_the_client():
 
 
 def test_the_run_scenarios_name_programs_that_exist_in_the_samples():
-    for scenario in RUN_SCENARIOS.values():
+    for scenario in (s for s in RUN_SCENARIOS.values() if not s.variant):  # the variants send a file that is not a sample program
         project, *_, program = scenario.binary.split("/")
         assert project == program and project in PROJECTS and scenario.binary.startswith(f"{project}/nto/x86_64/o/")
 
