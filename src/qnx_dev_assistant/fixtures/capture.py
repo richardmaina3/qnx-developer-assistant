@@ -374,34 +374,43 @@ async def capture_processes(runner: Runner, samples: str | Path, max_lines: int 
 @dataclass(frozen=True)
 class LogScenario:
     how: str
-    start: tuple[tuple[str, tuple[str, ...], bool, int], ...] = ()  # (program, arguments, background, seconds) run first
-    steps: tuple[tuple[str, Any], ...] = ()  # ("logs", tool arguments), ("raw", None), ("wait", seconds), ("logins", count)
+    # ("run", {"args": [...], "background": bool, "seconds": n}) starts log_writer through qnx_run; ("logs", arguments) calls
+    # qnx_logs; ("logs_since_last", arguments) calls it with the cursor the last call returned; ("logs_pid", {}) calls it with the
+    # process id the last run reported; ("raw", None) reads the plain log; ("wait", seconds); ("logins", count) makes ssh logins.
+    steps: tuple[tuple[str, Any], ...] = ()
 
 
+_BACKGROUND = {"args": [], "background": True, "seconds": 60}
 LOG_SCENARIOS: dict[str, LogScenario] = {
     "idle_system": LogScenario(
-        "nothing of ours is running: the system's own log, serious lines first, then the busiest noisy source and the raw listing",
-        steps=(("logs", {}), ("logs", {"program": "io_sock"}), ("raw", None))),
-    "logger_running": LogScenario(
-        "log_writer is running and has written its first lines",
-        start=(("log_writer", (), True, 60),),
-        steps=(("logs", {}), ("logs", {"program": "log_writer"}), ("raw", None))),
+        "nothing of ours has run: the system's own log, the default view, the busiest noisy source, the disk driver, the raw listing",
+        steps=(("logs", {}), ("logs", {"program": "io_sock"}), ("logs", {"program": "devb_eide"}), ("raw", None))),
+    "ran_ok": LogScenario(
+        "log_writer ok ran in the foreground and exited 0 after logging three info lines",
+        steps=(("run", {"args": ["ok"], "background": False, "seconds": 10}), ("logs", {}), ("logs", {"program": "log_writer"}), ("raw", None))),
+    "ran_fail": LogScenario(
+        "log_writer fail ran in the foreground, exited 1 and printed nothing; its reason is only in the system log",
+        steps=(("run", {"args": ["fail"], "background": False, "seconds": 10}), ("logs", {}))),
+    "ran_crash": LogScenario(
+        "log_writer crash ran in the foreground and was killed by a null pointer (exit 139); the log has no line about the crash",
+        steps=(("run", {"args": ["crash"], "background": False, "seconds": 10}), ("logs", {}))),
+    "running": LogScenario(
+        "log_writer runs in the background; the log is read by the process id qnx_run reported, and by default",
+        steps=(("run", _BACKGROUND), ("wait", 1.5), ("logs_pid", {}), ("logs", {}), ("raw", None))),
     "poll": LogScenario(
-        "log_writer is running; the log is read, 3.5 s pass, and it is read again (the second call carries the cursor)",
-        start=(("log_writer", (), True, 60),),
-        steps=(("logs", {"program": "log_writer"}), ("wait", 3.5), ("logs", {"program": "log_writer"}))),
+        "log_writer runs in the background; the log is read, 3.5 s pass, and it is read again with the cursor",
+        steps=(("run", _BACKGROUND), ("logs", {}), ("wait", 3.5), ("logs_since_last", {}))),
     "ended_program": LogScenario(
-        "log_writer ran for 2 s and was stopped by its time limit, three more ssh logins followed, then its log was read",
-        start=(("log_writer", (), False, 2),),
-        steps=(("logins", 3), ("logs", {"program": "log_writer"}))),
+        "log_writer ran for 2 s and was stopped by its time limit, three more ssh logins followed, then its log was read by name",
+        steps=(("run", {"args": [], "background": False, "seconds": 2}), ("logins", 3), ("logs", {"program": "log_writer"}))),
 }
 
 
 async def capture_logs(runner: Runner, samples: str | Path, max_lines: int = 500) -> dict[str, Any]:
     """Record the target's log as qnx_logs asks for it, once per scenario in ``LOG_SCENARIOS``.
 
-    log_writer is started on the target as the scenario says and removed afterwards. ``samples`` is the folder
-    holding the built sample projects. The raw ``slog2info`` listing is recorded too, as the baseline for the token
+    log_writer is run through qnx_run as the scenario says and removed afterwards. ``samples`` is the folder holding
+    the built sample projects. The raw ``slog2info`` listing is recorded too, as the baseline for the token
     measurement. Output is scrubbed and verified before it is returned.
     """
     from ..context import ToolContext
@@ -428,13 +437,20 @@ async def capture_logs(runner: Runner, samples: str | Path, max_lines: int = 500
             (workspace / "bin").mkdir()
             shutil.copy(source, workspace / "bin" / "log_writer")
             for name, scenario in LOG_SCENARIOS.items():
-                for program, args, background, seconds in scenario.start:
-                    await run.make(ToolContext(runner, workspace=workspace))(
-                        binary=f"bin/{program}", args=list(args), timeout_s=seconds, background=background)
                 rec = RecordingRunner(runner)
+                run_ctx, log_ctx = ToolContext(runner, workspace=workspace), ToolContext(rec, workspace=workspace)
+                last: dict[str, Any] = {}
                 for kind, value in scenario.steps:
-                    if kind == "logs":
-                        await logs.make(ToolContext(rec, workspace=workspace))(**value)
+                    if kind == "run":
+                        last = await run.make(run_ctx)(binary="bin/log_writer", args=value["args"], timeout_s=value["seconds"],
+                                                      background=value["background"])
+                        log_ctx.run_started = run_ctx.run_started
+                    elif kind == "logs":
+                        last = await logs.make(log_ctx)(**value)
+                    elif kind == "logs_since_last":
+                        last = await logs.make(log_ctx)(**value, since=last["cursor"])
+                    elif kind == "logs_pid":
+                        last = await logs.make(log_ctx)(pid=last["pids"][0])
                     elif kind == "raw":
                         await ssh_run(rec, "slog2info", alias=alias, timeout=30)  # what an agent would get without the tool
                     elif kind == "wait":

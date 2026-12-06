@@ -29,6 +29,7 @@ class ToolContext:
         self.valid = dict(valid or {})
         self._sdp_env = sdp_env
         self._deploy_lock: asyncio.Lock | None = None
+        self.run_started: float | None = None  # time.monotonic() when qnx_run last started a program: where qnx_logs' window begins
 
     @property
     def deploy_lock(self) -> asyncio.Lock:

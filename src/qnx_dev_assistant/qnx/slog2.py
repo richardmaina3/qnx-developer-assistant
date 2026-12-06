@@ -13,7 +13,8 @@ that millisecond, because several lines can be written in one millisecond.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 
 SEVERITIES = ("shutdown", "critical", "error", "warning", "notice", "info", "debug1", "debug2")  # most to least serious
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -104,3 +105,99 @@ def after_cursor(records: list[Record], cursor: tuple[str, int]) -> list[Record]
             if skipped > seen:
                 newer.append(record)
     return newer
+
+
+def split_process(field_text: str) -> tuple[str, int]:
+    """The program and process id in a listing's process column ("io_usb_otg.282643", "sshd_session.66342914..1")."""
+    who = _PROCESS.match(field_text)
+    return (who["name"], int(who["pid"])) if who else (field_text, 0)
+
+
+# ---- a time window read on the target -----------------------------------------------------------------
+# The window command (ssh.py, slog2info_window) lets the target's awk do the counting, because the log is mostly
+# noise and a long window would not fit the output cap. It prints: "L <log line>" for each serious line in the
+# window, "E <n>" for the serious lines before it, "C <n> <process> <severity>" for the other lines in it, and
+# "T 1" when the serious lines were cut.
+_START = re.compile(r"^(\d\d) (\d\d) (\d\d):(\d\d):(\d\d)$")
+_YEAR = 2000  # the log has no year: any leap year does for working out a few minutes back from a time
+
+
+def _to_datetime(month: int, day: int, h: int, m: int, s: int) -> datetime:
+    return datetime(_YEAR, month, day, h, m, s)
+
+
+def window_start(now: str, back_seconds: float) -> str | None:
+    """The target's clock (``date '+%m %d %H:%M:%S'``) minus some seconds, in the form the window command takes."""
+    match = _START.match(now.strip())
+    if match is None:
+        return None
+    try:
+        then = _to_datetime(*map(int, match.groups())) - timedelta(seconds=max(0.0, back_seconds))
+    except ValueError:
+        return None
+    return then.strftime("%m %d %H:%M:%S")
+
+
+def start_of_cursor(stamp: str) -> str | None:
+    """The window start for a cursor: its time, to the second."""
+    if stamp[:3] not in _MONTHS:
+        return None
+    return f"{_MONTHS.index(stamp[:3]) + 1:02d} {stamp[4:6]} {stamp[7:15]}"
+
+
+def stamp_of_start(start: str, millis: str = "") -> str | None:
+    """A window start as the log writes a time: "12 04 09:37:38" becomes "Dec 04 09:37:38"."""
+    match = _START.match(start)
+    return f"{_MONTHS[int(match[1]) - 1]} {match[2]} {match[3]}:{match[4]}:{match[5]}{millis}" if match else None
+
+
+@dataclass
+class Window:
+    serious: list[Record] = field(default_factory=list)   # warnings and worse written in the window, oldest first
+    earlier: int = 0                                       # serious lines before the window
+    counts: dict[tuple[str, int, str], int] = field(default_factory=dict)  # (program, pid, severity) -> lines in the window
+    cut: bool = False                                      # more serious lines than the target sent
+
+
+def parse_window(text: str) -> Window:
+    window = Window()
+    serious_lines: list[str] = []
+    for line in text.splitlines():
+        tag, _, rest = line.partition(" ")
+        if tag == "L":
+            serious_lines.append(rest)
+        elif tag == "E" and rest.strip().isdigit():
+            window.earlier = int(rest)
+        elif tag == "T":
+            window.cut = rest.strip() == "1"
+        elif tag == "C":
+            parts = rest.split()
+            if len(parts) == 3 and parts[0].isdigit() and parts[2].startswith("SLOG2_"):
+                program, pid = split_process(parts[1])
+                key = (program, pid, parts[2][6:].lower())
+                window.counts[key] = window.counts.get(key, 0) + int(parts[0])
+    window.serious = parse_log("\n".join(serious_lines))
+    return window
+
+
+def parse_clock_and_processes(text: str, start: str | None = None) -> tuple[str | None, set[int]]:
+    """The target's clock (first line) and, when ``start`` is given, the ids of the processes that began before it.
+
+    ``pidin`` gives a start time only to the minute ("Dec 03 12:06"), so a process counts as older only when its
+    minute is before the minute of the window start: a program that began inside the window is never taken for an
+    old service, and a service that started in that same minute (only at boot) is the one error that could happen.
+    """
+    lines = text.splitlines()
+    clock = lines[0].strip() if lines and _START.match(lines[0].strip()) else None
+    older: set[int] = set()
+    begun = _START.match(start) if start else None
+    if begun is None:
+        return clock, older
+    limit = (int(begun[1]), int(begun[2]), int(begun[3]), int(begun[4]))
+    for row in lines[1:]:
+        pid_text, _, started = row.partition(",")
+        match = re.match(r"^\s*([A-Z][a-z]{2}) (\d\d) (\d\d):(\d\d)\s*$", started)
+        if pid_text.strip().isdigit() and match and match[1] in _MONTHS:
+            if (_MONTHS.index(match[1]) + 1, int(match[2]), int(match[3]), int(match[4])) < limit:
+                older.add(int(pid_text))
+    return clock, older

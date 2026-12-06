@@ -27,6 +27,8 @@ _SLOTS = {
     "identifier": re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"),
     "uint": re.compile(r"^[0-9]{1,6}$"),
     "process_name": re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"),
+    "stamp": re.compile(r"^\d\d \d\d \d\d:\d\d:\d\d$"),  # a time in the log's own order, "12 04 09:37:38" (month day time)
+    "uint9": re.compile(r"^[0-9]{1,10}$"),
 }
 _ARG = re.compile(r"^[A-Za-z0-9_@%+=:,./-]{0,200}$")  # one program argument; the same set as validation.ProgramArg
 MAX_ARGS = 8
@@ -85,11 +87,27 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     # pid, tid, priority, state, what it is blocked on (empty when nothing), program path.
     RemoteTemplate("pidin_table", 'pidin -F "%a,%b,%p,%J,%B,%n"'),
     RemoteTemplate("slog2info", "slog2info"),
-    # The log with the time, program, thread, event code and severity as a word on every line. The target cuts it
-    # down first: the log is mostly noise and a long listing would push the newest lines past the output cap.
-    # Serious lines only, or the lines that mention one program (any case); both keep the newest 500.
-    RemoteTemplate("slog2info_serious", 'slog2info -S -t | grep -E "SLOG2_(SHUTDOWN|CRITICAL|ERROR|WARNING) " | tail -n 500'),
+    # The log with the time, program, thread, event code and severity as a word on every line. The log is mostly
+    # noise (about ten USB lines a second), so the target does the cutting and a long listing never has to cross ssh.
+    # The target's clock in the form the window command takes, then each process with its start time (to the minute):
+    # which sources in the log are old services and which began after your program did.
+    RemoteTemplate("clock_and_processes", "date '+%m %d %H:%M:%S'; pidin -F \"%a,%t\""),
     RemoteTemplate("slog2info_program", "slog2info -S -t | grep -i -F {name} | tail -n 500", {"name": "process_name"}),
+    RemoteTemplate("slog2info_pid", 'slog2info -S -t | grep -F ".{pid}" | tail -n 500', {"pid": "uint9"}),
+    # Everything since a time: awk prints the warnings and worse in the window ("L ..."; at most 1000, "T 1" when cut),
+    # how many came before it ("E n"), and a count of the other lines in it per process and severity ("C n ..."), so the
+    # caller can name the programs that logged without reading the noise.
+    RemoteTemplate(
+        "slog2info_window",
+        "slog2info -S -t | awk -v s={start} '"
+        'BEGIN{{split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",n," ");for(i=1;i<=12;i++)m[n[i]]=sprintf("%02d",i)}} '
+        '{{ts=m[$1]" "$2" "$3;sev="";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){{sev=$i;break}}if(sev=="")next;'
+        'bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);'
+        'if(ts<s){{if(bad)e++;next}}'
+        'if(bad){{if(++l<=1000)print "L "$0;else t=1}}else c[$4" "sev]++}} '
+        'END{{print "E "e+0;print "T "t+0;for(k in c)print "C "c[k]" "k}}' "'",
+        {"start": "stamp"},
+    ),
     RemoteTemplate("df", "df -h"),
     RemoteTemplate("mount", "mount"),
     RemoteTemplate("deploy", "cat > {path} && chmod 755 {path}", {"path": "target_file"}),

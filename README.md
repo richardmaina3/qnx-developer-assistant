@@ -27,7 +27,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 | `qnx_build` | built | SDP environment, `make`, `qcc` | Build for x86_64 and aarch64le; return the binaries, or the first errors with file and line and a QNX hint |
 | `qnx_run` | built | `ssh`, `timeout`, `slay`, `tail` | Copy a built program to the target and run it, in the foreground or the background; return the exit code and output |
 | `qnx_processes` | built | `pidin` | List processes and threads, name the process each waiting thread waits on, and explain QNX thread states |
-| `qnx_logs` | built | `slog2info` | The target's system log with the noise removed: warnings and errors from services and from programs that log while they run, repeats merged, a cursor for new lines |
+| `qnx_logs` | built | `slog2info` | What the target's system log recorded since your last run, without the noise: warnings and errors, plus a count of what new programs logged below that; one program's lines by name or process id; a cursor for new lines |
 | `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
 
 Per-tool pages are generated from the tool specs in [docs/tool-reference/](docs/tool-reference/).
@@ -128,7 +128,7 @@ Tests that need a real SDP skip themselves when none is installed.
 | `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output for C and C++ projects, including errors that only happen on QNX |
 | `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
 | `qnx_processes` | [`tools/core/processes.py`](src/qnx_dev_assistant/tools/core/processes.py) | `pidin` on the target, read for QNX thread states (`RECEIVE`, `SEND`, `REPLY`) and the process each waits on | [`processes-scenarios.json`](tests/fixtures/processes-scenarios.json): `pidin` listings captured while a message-passing server and clients ran |
-| `qnx_logs` | [`tools/core/logs.py`](src/qnx_dev_assistant/tools/core/logs.py), [`target/samples/log_writer`](target/samples/log_writer) | `slog2info -S -t` on the target (QNX system logger, slogger2); the sample writes with `slog2_register` and `slog2f` | [`logs-scenarios.json`](tests/fixtures/logs-scenarios.json): the target's own log, including USB lines that repeat all the time and boot-time driver lines logged at `ERROR` that are normal, and the sample's lines while it ran |
+| `qnx_logs` | [`tools/core/logs.py`](src/qnx_dev_assistant/tools/core/logs.py), [`target/samples/log_writer`](target/samples/log_writer) | `slog2info -S -t` on the target (QNX system logger, slogger2), cut with `awk`; `pidin` start times; the sample writes with `slog2_register` and `slog2f` | [`logs-scenarios.json`](tests/fixtures/logs-scenarios.json): the target's own log, including USB lines that repeat all the time and boot-time driver lines logged at `ERROR` that are normal, and the sample's lines when it worked, failed, crashed and kept running |
 
 More rows are added as tools are built.
 

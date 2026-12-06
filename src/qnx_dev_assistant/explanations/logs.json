@@ -24,7 +24,7 @@
     "id": "usb-attach-retry",
     "pattern": "iousb0[: ]",
     "cause": "The network stack keeps trying to attach a USB network device (iousb0) and the attach fails. It repeats all the time on this target.",
-    "next": "It does not come from your program. Ignore it, or name your program with program= to leave it out.",
+    "next": "It does not come from your program. Ignore it.",
     "evidence": {"fixture": "logs-scenarios.json", "scenario": "idle_system"}
   }
 ]

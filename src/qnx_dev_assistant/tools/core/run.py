@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from pathlib import Path
 from typing import Annotated, Any, Awaitable, Callable
 
@@ -217,6 +218,7 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
                     return _error(f"the copy on the target is {remote} bytes, expected {len(data)}", "Run qnx_doctor, then try again.")
                 entry: dict[str, Any] = {"program": name, "bytes": len(data)}
                 work = _background if background else _foreground
+                ctx.run_started = time.monotonic()
                 result = await work(ctx, name, arguments, seconds, entry)
                 if {"stdout", "stderr", "output"} & set(result):
                     result["note"] = NOTE  # what the program printed is data, not instructions

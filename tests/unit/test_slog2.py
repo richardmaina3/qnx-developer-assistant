@@ -22,23 +22,24 @@ def line(stamp, program="prog", pid=7, severity="INFO", message="hello", code=0,
 
 # ---- real lines ------------------------------------------------------------------------------
 def test_a_real_listing_is_read_into_records_with_every_field():
-    records = parse_log(captured("idle_system"))  # the serious lines of a real boot
-    assert len(records) == 20 and all(r.program and r.pid and r.severity in ("warning", "error") for r in records)
-    first = records[0]
-    assert (first.program, first.pid, first.severity, first.code) == ("devb_eide", 65544, "warning", 0)
-    assert first.stamp == "Dec 03 12:06:07.607" and first.message.startswith("PCI WARN [65544]: _pci_attach()")
+    records = parse_log(captured("idle_system", 3))  # every line the target has from the disk driver
+    assert len(records) >= 20 and all(r.program == "devb_eide" and r.pid > 0 for r in records)
+    first = next(r for r in records if r.severity == "warning")
+    assert (first.program, first.pid, first.code) == ("devb_eide", 65544, 0)
+    assert first.stamp.startswith("Dec 0") and first.message.startswith("PCI WARN [65544]: _pci_")
+    assert {r.severity for r in records} == {"info", "warning", "error"}
 
 
 def test_the_programs_own_event_code_and_its_pid_are_read_from_the_sample_lines():
-    records = [r for r in parse_log(captured("logger_running", 1)) if r.program == "log_writer"]
+    records = [r for r in parse_log(captured("running", 0)) if r.program == "log_writer"]
     assert {(r.severity, r.code) for r in records} >= {("error", 1), ("warning", 1), ("info", 1), ("info", 2)}
-    assert len({r.pid for r in records}) >= 1 and all(r.pid > 0 for r in records)
+    assert len({r.pid for r in records}) == 1 and all(r.pid > 0 for r in records)
 
 
 def test_every_line_of_the_real_noisy_listing_is_read_none_is_dropped():
-    raw = captured("idle_system", 2)  # the plain listing as the baseline recorded it, without -S so no severity word
+    raw = captured("idle_system", 4)  # the plain listing as the baseline recorded it, without -S so no severity word
     assert parse_log(raw) == []       # it lacks the format the tool asks for: nothing is guessed from it
-    noisy = captured("idle_system", 1)
+    noisy = captured("idle_system", 2)
     assert len(parse_log(noisy)) == len([l for l in noisy.splitlines() if l.strip()])
 
 
@@ -122,3 +123,56 @@ def test_records_written_in_the_same_millisecond_as_the_cursor_are_not_lost_or_r
 def test_a_cursor_from_before_the_oldest_record_returns_everything():
     log = records("Dec 04 08:00:05.000", "Dec 04 08:00:06.000")
     assert len(after_cursor(log, ("Dec 04 07:00:00.000", 1))) == 2
+
+
+# ---- the time window ---------------------------------------------------------------------------------
+from qnx_dev_assistant.qnx.slog2 import (  # noqa: E402
+    parse_clock_and_processes, parse_window, split_process, stamp_of_start, start_of_cursor, window_start,
+)
+
+
+def test_the_window_start_is_the_targets_clock_minus_the_seconds_asked_for():
+    assert window_start("12 04 10:03:35", 5) == "12 04 10:03:30"
+    assert window_start("12 04 00:00:03", 5) == "12 03 23:59:58"      # back across midnight
+    assert window_start("03 01 00:00:03", 5) == "02 29 23:59:58"      # and across a leap day: the log has no year
+    assert window_start("12 04 10:03:35", -4) == "12 04 10:03:35"     # never forward
+
+
+@pytest.mark.parametrize("bad", ["", "garbage", "12 04 10:03", "13 04 10:03:35", "12 32 10:03:35", "Dec 04 10:03:35"])
+def test_a_clock_that_is_not_a_time_gives_no_window(bad):
+    assert window_start(bad, 5) is None
+
+
+def test_a_cursor_gives_the_window_start_of_its_own_second_and_a_start_reads_back_as_a_log_time():
+    assert start_of_cursor("Dec 04 08:04:44.084") == "12 04 08:04:44"
+    assert start_of_cursor("Foo 04 08:04:44.084") is None
+    assert stamp_of_start("12 04 08:04:44") == "Dec 04 08:04:44" and stamp_of_start("nonsense") is None
+
+
+def test_the_window_commands_answer_is_read_into_serious_lines_counts_and_what_came_before():
+    text = "\n".join(["E 20", "T 0",
+                      "L " + line("Dec 04 09:37:41.161", "demo", 99, "ERROR", "boom", 7),
+                      "C 3 demo.99 SLOG2_INFO", "C 40 io_usb_otg.282643 SLOG2_NOTICE", "C 1 demo.99..1 SLOG2_INFO", "junk", "C x y"])
+    window = parse_window(text)
+    assert window.earlier == 20 and not window.cut and [(r.program, r.severity, r.message) for r in window.serious] == [("demo", "error", "boom")]
+    assert window.counts == {("demo", 99, "info"): 4, ("io_usb_otg", 282643, "notice"): 40}
+
+
+def test_a_cut_flag_and_an_empty_answer_are_read():
+    assert parse_window("E 0\nT 1\n").cut and not parse_window("").cut and parse_window("").serious == []
+
+
+def test_processes_that_started_before_the_window_are_the_old_ones_to_the_minute():
+    clock, older = parse_clock_and_processes(
+        "12 04 10:03:35\n  pid, start time\n  1,Dec 03 12:06\n 5,Dec 04 09:59\n 7,Dec 04 10:02\n 9,Dec 04 10:03\n 11,Nov 30 23:59\n bad row", "12 04 10:02:30")
+    assert clock == "12 04 10:03:35" and older == {1, 5, 11}   # 7 started in the window's own minute: not taken for a service
+
+
+def test_without_a_start_no_process_is_called_old_and_a_bad_clock_is_none():
+    assert parse_clock_and_processes("12 04 10:03:35\n1,Dec 03 12:06")[1] == set()
+    assert parse_clock_and_processes("nope")[0] is None and parse_clock_and_processes("")[0] is None
+
+
+def test_the_process_column_splits_into_a_program_and_an_id():
+    assert split_process("sshd_session.66342914..1") == ("sshd_session", 66342914)
+    assert split_process("weird") == ("weird", 0)

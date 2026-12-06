@@ -67,16 +67,23 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Read the QNX target's system log (slogger2) without the noise: warnings and errors, or one program's lines (program=). Repeats merge with a count; since= takes an earlier cursor. Harmless driver errors are explained. A crash leaves no line.",
+    "description": "Read the QNX target's system log (slogger2). Default: warnings and errors written since your last qnx_run, plus what new programs logged below that. program= or pid= gives one program's lines; since= takes an earlier cursor. A crash leaves no line.",
     "inputSchema": {
       "properties": {
-        "limit": {
-          "default": 15,
-          "description": "Most lines",
-          "maximum": 50,
-          "minimum": 1,
-          "title": "Limit",
-          "type": "integer"
+        "pid": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lines of this process id",
+          "title": "Pid"
         },
         "program": {
           "anyOf": [
@@ -89,7 +96,7 @@
             }
           ],
           "default": null,
-          "description": "Only programs with this in the name; all severities",
+          "description": "Lines of programs with this in the name",
           "title": "Program"
         },
         "severity": {
@@ -109,7 +116,7 @@
             }
           ],
           "default": null,
-          "description": "Least serious level (default warning); below warning needs program",
+          "description": "Least serious level (default warning)",
           "title": "Severity"
         },
         "since": {
@@ -123,7 +130,7 @@
             }
           ],
           "default": null,
-          "description": "Cursor from an earlier call: only newer lines",
+          "description": "Cursor from an earlier call",
           "title": "Since"
         }
       },

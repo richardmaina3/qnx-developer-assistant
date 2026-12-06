@@ -463,3 +463,14 @@ def test_the_tool_works_over_the_protocol_and_returns_one_compact_json_block(tmp
 def test_parameters_are_validated_by_the_server_before_the_tool_runs(tmp_path, arguments):
     result_, runner = call_over_mcp(tmp_path, arguments)
     assert result_.is_error and runner.seen == []
+
+
+def test_a_run_notes_when_the_program_started_for_qnx_logs_and_a_refused_run_does_not(tmp_path):
+    chosen = RUN_SCENARIOS["ok"]
+    place(tmp_path, chosen.binary, remote_size("ok"))
+    ctx = ToolContext(ReplayRunner({"calls": scenario_calls("ok")}), environ={}, workspace=tmp_path)
+    assert ctx.run_started is None
+    refused = asyncio.run(run.make(ctx)(binary="no/such/program"))
+    assert refused["status"] == "error" and ctx.run_started is None
+    asyncio.run(run.make(ctx)(binary=chosen.binary, args=list(chosen.args), timeout_s=chosen.timeout_s))
+    assert ctx.run_started is not None

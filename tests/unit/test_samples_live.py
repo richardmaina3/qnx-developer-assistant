@@ -142,25 +142,56 @@ def test_the_object_file_the_compiler_leaves_beside_a_program_is_refused_and_the
     assert out["fix"] == "Pass run_modes/nto/x86_64/o/run_modes instead: it is the linked program."
 
 
-@target_only
-def test_a_running_programs_error_line_is_found_the_usb_noise_is_left_out_and_the_cursor_gives_only_new_lines(built, clean_target):
-    workspace, _ = built
+NOISE = ("iousb0", "usbdi", "io_usb_otg", "io_sock", "devb_eide", "sshd")
+
+
+def run_log_writer(workspace, *args, background=False, seconds=20):
     context = ToolContext(CommandRunner(), workspace=workspace)
-    started = asyncio.run(run.make(context)(binary="log_writer/nto/x86_64/o/log_writer", args=["300"], timeout_s=60, background=True))
-    assert started["status"] == "running"
-    first = asyncio.run(logs.make(context)(program="log_writer"))
-    error = next(e for e in first["lines"] if e["severity"] == "error")
-    assert error["msg"] == "log_writer: seeded error, code 42"
-    default = asyncio.run(logs.make(context)())
-    assert "iousb0" not in str(default) and any(e["program"] == "log_writer" for e in default["lines"])
+    result = asyncio.run(run.make(context)(binary="log_writer/nto/x86_64/o/log_writer", args=list(args), timeout_s=seconds, background=background))
+    return context, result
+
+
+@target_only
+def test_a_program_that_fails_and_says_why_only_in_the_log_has_its_reason_returned_without_the_noise(built, clean_target):
+    workspace, _ = built
+    context, ran = run_log_writer(workspace, "fail")
+    assert ran["status"] == "failed" and ran["exit_code"] == 1 and "stdout" not in ran and "stderr" not in ran
+    out = asyncio.run(logs.make(context)())
+    assert [(e["severity"], e["program"]) for e in out["lines"]] == [("error", "log_writer"), ("critical", "log_writer")]
+    assert "cannot open /etc/log_writer.conf" in out["lines"][0]["msg"] and out["also_logged"] == "log_writer: 1 info"
+    assert not any(word in str(out) for word in NOISE) and out["window"].startswith("since the last qnx_run")
+
+
+@target_only
+def test_a_program_that_worked_reads_clean_and_a_crash_leaves_no_warning_but_shows_how_far_it_got(built, clean_target):
+    workspace, _ = built
+    context, ran = run_log_writer(workspace, "ok")
+    assert ran["status"] == "ok" and ran["stdout"] == "log_writer: processed 128 samples"
+    out = asyncio.run(logs.make(context)())
+    assert out["message"] == "no warning or error was logged in this window" and out["also_logged"] == "log_writer: 3 info"
+    assert not any(word in str(out) for word in NOISE)
+    context, crashed = run_log_writer(workspace, "crash")
+    assert crashed["exit_code"] == 139 and crashed["stdout"] == "log_writer: reading"
+    out = asyncio.run(logs.make(context)())
+    assert out["message"] == "no warning or error was logged in this window" and out["also_logged"] == "log_writer: 1 info"
+
+
+@target_only
+def test_a_background_programs_pid_finds_its_lines_and_the_cursor_gives_only_newer_ones(built, clean_target):
     import time
-    time.sleep(1.5)
-    second = asyncio.run(logs.make(context)(program="log_writer", since=first["cursor"]))
-    assert second["lines"] and not any(e["msg"].startswith(("log_writer: seeded", "log_writer: started")) for e in second["lines"])  # nothing from before the cursor
-    stamp = first["cursor"].split("#")[0]
-    assert all(e["at"] >= stamp for e in second["lines"])
     from qnx_dev_assistant.qnx.slog2 import after_cursor, parse_cursor, parse_log
-    raw = [r for r in parse_log(direct("slog2info -S -t | grep log_writer").stdout) if r.program == "log_writer"]
+    workspace, _ = built
+    context, started = run_log_writer(workspace, "300", background=True, seconds=60)
+    assert started["status"] == "running" and len(started["pids"]) == 1
+    by_pid = asyncio.run(logs.make(context)(pid=started["pids"][0]))
+    assert {e["pid"] for e in by_pid["lines"]} == {started["pids"][0]}
+    assert any(e["msg"] == "log_writer: seeded error, code 42" for e in by_pid["lines"])
+    first = asyncio.run(logs.make(context)())
+    assert any(e["msg"] == "log_writer: seeded error, code 42" for e in first["lines"]) and "iousb0" not in str(first)
+    time.sleep(1.5)
+    second = asyncio.run(logs.make(context)(since=first["cursor"]))
+    assert second["lines"] and all(e["at"] >= first["cursor"].split("#")[0] for e in second["lines"])
+    assert not any(e["msg"].startswith(("log_writer: seeded", "log_writer: started")) for e in second["lines"])
+    raw = [r for r in parse_log(direct("slog2info -S -t | grep log_writer").stdout) if r.pid == started["pids"][0] and r.rank <= 3]
     written_since = len(after_cursor(raw, parse_cursor(first["cursor"])))  # read a moment later, so it can only be larger
-    got = sum(e.get("count", 1) for e in second["lines"])
-    assert 1 <= got <= written_since
+    assert 1 <= sum(e.get("count", 1) for e in second["lines"]) <= written_since
