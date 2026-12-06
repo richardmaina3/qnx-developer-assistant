@@ -1,0 +1,30 @@
+[
+  {
+    "id": "disk-driver-startup",
+    "pattern": "eide_(?:identify_devices|init_devices|display_identify|identify):",
+    "cause": "The disk driver (devb-eide) writes its normal start-up probing to the log at ERROR severity. These lines are not faults.",
+    "next": "Ignore them unless the disk fails to mount; qnx_doctor checks for a corrupted /data.",
+    "evidence": {"fixture": "logs-scenarios.json", "scenario": "idle_system"}
+  },
+  {
+    "id": "pci-deprecated-interface",
+    "pattern": "deprecated interface",
+    "cause": "A driver still uses the old PCI calls. QNX supports them and warns on each use.",
+    "next": "Nothing to fix unless you wrote the driver; then move it to the PCI server API in <pci/pci.h>.",
+    "evidence": {"fixture": "logs-scenarios.json", "scenario": "idle_system"}
+  },
+  {
+    "id": "cdrom-driver-missing",
+    "pattern": "dlopen cam-cdrom\\.so",
+    "cause": "The disk stack looked for the CD-ROM driver library cam-cdrom.so and this image does not have it, so that driver is not loaded.",
+    "next": "Ignore it unless you need the virtual CD-ROM.",
+    "evidence": {"fixture": "logs-scenarios.json", "scenario": "idle_system"}
+  },
+  {
+    "id": "usb-attach-retry",
+    "pattern": "iousb0[: ]",
+    "cause": "The network stack keeps trying to attach a USB network device (iousb0) and the attach fails. It repeats all the time on this target.",
+    "next": "It does not come from your program. Ignore it, or name your program with program= to leave it out.",
+    "evidence": {"fixture": "logs-scenarios.json", "scenario": "idle_system"}
+  }
+]

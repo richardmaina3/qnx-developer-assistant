@@ -1,0 +1,8 @@
+%C - write lines to the QNX system log (slogger2) while it runs (QNX Developer Assistant sample)
+
+Syntax: log_writer [period_ms]
+
+  period_ms  milliseconds between lines, 100 to 60000 (default 1000)
+
+Writes an error, a warning and an info line when it starts, then an info line every period and a
+warning every third period, until it is stopped. Read them with slog2info on the target.

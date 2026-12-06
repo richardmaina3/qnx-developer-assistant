@@ -67,6 +67,78 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
+    "description": "Read the QNX target's system log (slogger2) without the noise: warnings and errors, or one program's lines (program=). Repeats merge with a count; since= takes an earlier cursor. Harmless driver errors are explained. A crash leaves no line.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 15,
+          "description": "Most lines",
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "program": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only programs with this in the name; all severities",
+          "title": "Program"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "enum": [
+                "error",
+                "warning",
+                "notice",
+                "info",
+                "debug"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Least serious level (default warning); below warning needs program",
+          "title": "Severity"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][a-z]{2} \\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}#\\d{1,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cursor from an earlier call: only newer lines",
+          "title": "Since"
+        }
+      },
+      "title": "qnx_logsArguments",
+      "type": "object"
+    },
+    "name": "qnx_logs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "List what is running on the QNX target (pidin): program, thread, priority and state, and which process a waiting thread (SEND, REPLY) is waiting on. By default it shows programs started with qnx_run and the threads waiting on them; use name or state to look at the rest. Each state shown is explained.",
     "inputSchema": {
       "properties": {

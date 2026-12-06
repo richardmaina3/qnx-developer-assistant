@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import datetime
 import json
@@ -248,7 +249,7 @@ RUN_SCENARIOS: dict[str, RunScenario] = {
         "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
         "bin/wrong_loader", ("ok",), 5, variant="wrong_loader"),
 }
-_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader")
+_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader", "log_writer")
 
 
 async def _clean_target(runner: Runner, alias: str) -> None:
@@ -362,6 +363,85 @@ async def capture_processes(runner: Runner, samples: str | Path, max_lines: int 
                 rec = RecordingRunner(runner)
                 await processes.make(ToolContext(rec, workspace=workspace))()
                 await ssh_run(rec, "pidin", alias=alias, timeout=20)  # plain `pidin`: what an agent would see without the tool
+                calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
+                await _clean_target(runner, alias)
+    finally:
+        run.SETTLE_S = previous_settle
+        await _clean_target(runner, alias)
+    return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines)
+
+
+@dataclass(frozen=True)
+class LogScenario:
+    how: str
+    start: tuple[tuple[str, tuple[str, ...], bool, int], ...] = ()  # (program, arguments, background, seconds) run first
+    steps: tuple[tuple[str, Any], ...] = ()  # ("logs", tool arguments), ("raw", None), ("wait", seconds), ("logins", count)
+
+
+LOG_SCENARIOS: dict[str, LogScenario] = {
+    "idle_system": LogScenario(
+        "nothing of ours is running: the system's own log, serious lines first, then the busiest noisy source and the raw listing",
+        steps=(("logs", {}), ("logs", {"program": "io_sock"}), ("raw", None))),
+    "logger_running": LogScenario(
+        "log_writer is running and has written its first lines",
+        start=(("log_writer", (), True, 60),),
+        steps=(("logs", {}), ("logs", {"program": "log_writer"}), ("raw", None))),
+    "poll": LogScenario(
+        "log_writer is running; the log is read, 3.5 s pass, and it is read again (the second call carries the cursor)",
+        start=(("log_writer", (), True, 60),),
+        steps=(("logs", {"program": "log_writer"}), ("wait", 3.5), ("logs", {"program": "log_writer"}))),
+    "ended_program": LogScenario(
+        "log_writer ran for 2 s and was stopped by its time limit, three more ssh logins followed, then its log was read",
+        start=(("log_writer", (), False, 2),),
+        steps=(("logins", 3), ("logs", {"program": "log_writer"}))),
+}
+
+
+async def capture_logs(runner: Runner, samples: str | Path, max_lines: int = 500) -> dict[str, Any]:
+    """Record the target's log as qnx_logs asks for it, once per scenario in ``LOG_SCENARIOS``.
+
+    log_writer is started on the target as the scenario says and removed afterwards. ``samples`` is the folder
+    holding the built sample projects. The raw ``slog2info`` listing is recorded too, as the baseline for the token
+    measurement. Output is scrubbed and verified before it is returned.
+    """
+    from ..context import ToolContext
+    from ..tools.core import logs, run
+
+    root = Path(samples).resolve()
+    source = root / "log_writer" / "nto" / "x86_64" / "o" / "log_writer"
+    if not source.is_file():
+        raise ValueError(f"build the sample projects first (qnx_build); missing {source.relative_to(root)} under {root}")
+    alias = target_alias()
+    meta: dict[str, Any] = {"tool": "capture_fixture", "captured": datetime.date.today().isoformat(),
+                            "note": "qnx_logs run on the real target with the log_writer sample; see each call's scenario and how"}
+    version = target_os_version((await ssh_run(runner, "uname", alias=alias, timeout=30)).stdout)
+    if version:
+        meta["sdp_version"] = version
+        meta["target_os"] = "QNX"
+    calls: list[dict[str, Any]] = []
+    previous_settle = run.SETTLE_S
+    run.SETTLE_S = 0.2
+    await _clean_target(runner, alias)
+    try:
+        with tempfile.TemporaryDirectory(prefix="qda-logs-") as tmp:
+            workspace = Path(tmp)
+            (workspace / "bin").mkdir()
+            shutil.copy(source, workspace / "bin" / "log_writer")
+            for name, scenario in LOG_SCENARIOS.items():
+                for program, args, background, seconds in scenario.start:
+                    await run.make(ToolContext(runner, workspace=workspace))(
+                        binary=f"bin/{program}", args=list(args), timeout_s=seconds, background=background)
+                rec = RecordingRunner(runner)
+                for kind, value in scenario.steps:
+                    if kind == "logs":
+                        await logs.make(ToolContext(rec, workspace=workspace))(**value)
+                    elif kind == "raw":
+                        await ssh_run(rec, "slog2info", alias=alias, timeout=30)  # what an agent would get without the tool
+                    elif kind == "wait":
+                        await asyncio.sleep(value)
+                    elif kind == "logins":
+                        for _ in range(value):
+                            await ssh_run(runner, "echo_ok", alias=alias, timeout=20)
                 calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
                 await _clean_target(runner, alias)
     finally:

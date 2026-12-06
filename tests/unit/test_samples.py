@@ -11,7 +11,7 @@ from qnx_dev_assistant.fixtures.capture import RUN_SCENARIOS
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "target" / "samples"
-PROJECTS = ["run_modes", "message_server", "message_client"]
+PROJECTS = ["run_modes", "message_server", "message_client", "log_writer"]
 CPUS = {"x86_64": "o", "aarch64": "o-le"}
 
 

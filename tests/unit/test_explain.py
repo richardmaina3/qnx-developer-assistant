@@ -9,7 +9,7 @@ import pytest
 from qnx_dev_assistant.explain import MAX_HINTS, explain, load
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-ENTRIES = [*load("build"), *load("processes"), *load("run")]  # every area: each entry must match a real captured message
+ENTRIES = [*load("build"), *load("processes"), *load("run"), *load("logs")]  # every area: each entry must match a real captured message
 
 
 def captured_text(evidence):

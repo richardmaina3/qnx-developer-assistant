@@ -85,6 +85,11 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     # pid, tid, priority, state, what it is blocked on (empty when nothing), program path.
     RemoteTemplate("pidin_table", 'pidin -F "%a,%b,%p,%J,%B,%n"'),
     RemoteTemplate("slog2info", "slog2info"),
+    # The log with the time, program, thread, event code and severity as a word on every line. The target cuts it
+    # down first: the log is mostly noise and a long listing would push the newest lines past the output cap.
+    # Serious lines only, or the lines that mention one program (any case); both keep the newest 500.
+    RemoteTemplate("slog2info_serious", 'slog2info -S -t | grep -E "SLOG2_(SHUTDOWN|CRITICAL|ERROR|WARNING) " | tail -n 500'),
+    RemoteTemplate("slog2info_program", "slog2info -S -t | grep -i -F {name} | tail -n 500", {"name": "process_name"}),
     RemoteTemplate("df", "df -h"),
     RemoteTemplate("mount", "mount"),
     RemoteTemplate("deploy", "cat > {path} && chmod 755 {path}", {"path": "target_file"}),

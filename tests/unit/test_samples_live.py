@@ -16,11 +16,11 @@ from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.qnx import sdp_env
 from qnx_dev_assistant.qnx.runner import CommandRunner
 from qnx_dev_assistant.qnx.ssh import ssh_argv, ssh_environment
-from qnx_dev_assistant.tools.core import build, processes, run
+from qnx_dev_assistant.tools.core import build, logs, processes, run
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "target" / "samples"
-PROJECTS = ["run_modes", "message_server", "message_client"]
+PROJECTS = ["run_modes", "message_server", "message_client", "log_writer"]
 HAVE_SDP = (sdp_env.sdp_root() / ("qnxsdp-env.bat" if os.name == "nt" else "qnxsdp-env.sh")).is_file()
 HAVE_TARGET = os.environ.get("QNX_RUN_INTEGRATION") == "1"
 
@@ -140,3 +140,27 @@ def test_the_object_file_the_compiler_leaves_beside_a_program_is_refused_and_the
     out = asyncio.run(run.make(ToolContext(CommandRunner(), workspace=workspace))(binary="run_modes/nto/x86_64/o/run_modes.o"))
     assert out["status"] == "error" and "is an object file" in out["problem"]  # refused before any ssh: no target needed
     assert out["fix"] == "Pass run_modes/nto/x86_64/o/run_modes instead: it is the linked program."
+
+
+@target_only
+def test_a_running_programs_error_line_is_found_the_usb_noise_is_left_out_and_the_cursor_gives_only_new_lines(built, clean_target):
+    workspace, _ = built
+    context = ToolContext(CommandRunner(), workspace=workspace)
+    started = asyncio.run(run.make(context)(binary="log_writer/nto/x86_64/o/log_writer", args=["300"], timeout_s=60, background=True))
+    assert started["status"] == "running"
+    first = asyncio.run(logs.make(context)(program="log_writer"))
+    error = next(e for e in first["lines"] if e["severity"] == "error")
+    assert error["msg"] == "log_writer: seeded error, code 42"
+    default = asyncio.run(logs.make(context)())
+    assert "iousb0" not in str(default) and any(e["program"] == "log_writer" for e in default["lines"])
+    import time
+    time.sleep(1.5)
+    second = asyncio.run(logs.make(context)(program="log_writer", since=first["cursor"]))
+    assert second["lines"] and not any(e["msg"].startswith(("log_writer: seeded", "log_writer: started")) for e in second["lines"])  # nothing from before the cursor
+    stamp = first["cursor"].split("#")[0]
+    assert all(e["at"] >= stamp for e in second["lines"])
+    from qnx_dev_assistant.qnx.slog2 import after_cursor, parse_cursor, parse_log
+    raw = [r for r in parse_log(direct("slog2info -S -t | grep log_writer").stdout) if r.program == "log_writer"]
+    written_since = len(after_cursor(raw, parse_cursor(first["cursor"])))  # read a moment later, so it can only be larger
+    got = sum(e.get("count", 1) for e in second["lines"])
+    assert 1 <= got <= written_since

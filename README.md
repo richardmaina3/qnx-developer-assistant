@@ -4,7 +4,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI coding agent build, deploy, run and observe software on **QNX SDP 8.0** using the real QNX tooling. It is aimed at newcomers: students, early-career developers, and people arriving from FreeRTOS or Zephyr.
 
-> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build`, `qnx_run` and `qnx_processes` tools exist and are tested; the other tools below are planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
+> **Status: work in progress.** Built during the QNX Global Hackathon (Nov 2 to Dec 15, 2026). The command runner, tool registry, stdio server and the `qnx_doctor`, `qnx_build`, `qnx_run`, `qnx_processes` and `qnx_logs` tools exist and are tested; the other tool below is planned. See [Architecture.md](Architecture.md) and [Changelog.md](Changelog.md).
 
 ## Why this exists
 QNX Everywhere is bringing a new audience to QNX. Many are first-timers or come from other RTOSs such as FreeRTOS and Zephyr, and their first hours go to the environment, not to QNX: loading the SDP environment, creating a QEMU target, getting key-based SSH working, and decoding errors that assume prior QNX knowledge. Setup friction is the first thing that can turn a newcomer away.
@@ -27,7 +27,7 @@ Six tools in the default `core` toolset, each calling real QNX tooling:
 | `qnx_build` | built | SDP environment, `make`, `qcc` | Build for x86_64 and aarch64le; return the binaries, or the first errors with file and line and a QNX hint |
 | `qnx_run` | built | `ssh`, `timeout`, `slay`, `tail` | Copy a built program to the target and run it, in the foreground or the background; return the exit code and output |
 | `qnx_processes` | built | `pidin` | List processes and threads, name the process each waiting thread waits on, and explain QNX thread states |
-| `qnx_logs` | planned | `slog2info` | Filtered log triage |
+| `qnx_logs` | built | `slog2info` | The target's system log with the noise removed: warnings and errors from services and from programs that log while they run, repeats merged, a cursor for new lines |
 | `qnx_new_project` | planned | `qcc` | Start from QNX-specific templates (message passing, resource manager) |
 
 Per-tool pages are generated from the tool specs in [docs/tool-reference/](docs/tool-reference/).
@@ -128,6 +128,7 @@ Tests that need a real SDP skip themselves when none is installed.
 | `qnx_build` | [`tools/core/build.py`](src/qnx_dev_assistant/tools/core/build.py) | `make`, `qcc` (QNX recursive make, `-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64`) | [`build-scenarios.json`](tests/fixtures/build-scenarios.json): real `make` and `qcc` output for C and C++ projects, including errors that only happen on QNX |
 | `qnx_run` | [`tools/core/run.py`](src/qnx_dev_assistant/tools/core/run.py), [`target/samples/`](target/samples/) | `ssh` to the target for `timeout -s KILL`, `slay`, `tail`; the samples use QNX message passing (`name_attach`, `MsgSend`, `MsgReceive`, `MsgReply`) | [`run-scenarios.json`](tests/fixtures/run-scenarios.json): exit codes, killed programs and lost output as the QNX 8.0 target reported them |
 | `qnx_processes` | [`tools/core/processes.py`](src/qnx_dev_assistant/tools/core/processes.py) | `pidin` on the target, read for QNX thread states (`RECEIVE`, `SEND`, `REPLY`) and the process each waits on | [`processes-scenarios.json`](tests/fixtures/processes-scenarios.json): `pidin` listings captured while a message-passing server and clients ran |
+| `qnx_logs` | [`tools/core/logs.py`](src/qnx_dev_assistant/tools/core/logs.py), [`target/samples/log_writer`](target/samples/log_writer) | `slog2info -S -t` on the target (QNX system logger, slogger2); the sample writes with `slog2_register` and `slog2f` | [`logs-scenarios.json`](tests/fixtures/logs-scenarios.json): the target's own log, including USB lines that repeat all the time and boot-time driver lines logged at `ERROR` that are normal, and the sample's lines while it ran |
 
 More rows are added as tools are built.
 
