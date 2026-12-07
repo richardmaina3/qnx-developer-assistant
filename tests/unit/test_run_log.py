@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from crashkit import fake_sdp_env, replayer
 from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.fixtures.capture import RUN_SCENARIOS
 from qnx_dev_assistant.qnx import slog2
@@ -50,7 +51,7 @@ def replay(tmp_path, scenario):
     calls = scenario_calls(scenario)
     size = int(next(c for c in calls if c["argv"][-1].startswith("ls -l "))["stdout"].split()[4])
     place(tmp_path, chosen.binary, size)
-    ctx = ToolContext(ReplayRunner({"calls": calls}), environ={}, workspace=tmp_path)
+    ctx = ToolContext(replayer(calls), environ={}, workspace=tmp_path, sdp_env=fake_sdp_env(tmp_path))
     return asyncio.run(run.make(ctx)(binary=chosen.binary, args=list(chosen.args), timeout_s=chosen.timeout_s))
 
 
@@ -86,18 +87,18 @@ def test_text_without_the_opening_markers_is_not_a_session(text):
 
 
 def test_the_template_runs_the_program_once_under_the_targets_time_limit_and_passes_its_exit_status_on():
-    command = TEMPLATES["run_timed_logged"].render(seconds="30", path="/tmp/app", args=["one", "k=v"])
+    command = TEMPLATES["run_timed_logged"].render(seconds="30", path="/tmp/app", args=["one", "k=v"], name="app")
     assert command.count("timeout -s KILL 30 /tmp/app one k=v;") == 1 and command.endswith("exit $r")
     assert command.index("r=$?") < command.index("slog2info") and command.index("pidin") < command.index("timeout")
-    assert command.startswith("s=$(date ") and "-v s=\"$s\"" in command
+    assert command.startswith("rm -f /data/var/dumper/app.core 2>/dev/null; s=$(date ") and "-v s=\"$s\"" in command
 
 
 def test_the_template_refuses_what_the_run_template_refused():
     for bad in (["a b;c"], ["$(id)"], ["x" * 201], ["a"] * 9):
         with pytest.raises(Exception):
-            TEMPLATES["run_timed_logged"].render(seconds="5", path="/tmp/app", args=bad)
+            TEMPLATES["run_timed_logged"].render(seconds="5", path="/tmp/app", args=bad, name="app")
     with pytest.raises(Exception):
-        TEMPLATES["run_timed_logged"].render(seconds="5", path="/tmp/../etc/passwd", args=[])
+        TEMPLATES["run_timed_logged"].render(seconds="5", path="/tmp/../etc/passwd", args=[], name="app")
 
 
 # ---- real captured runs ---------------------------------------------------------------------------------------------
@@ -122,10 +123,10 @@ def test_a_program_that_worked_has_no_log_even_though_it_wrote_info_lines(tmp_pa
     assert out["note"] == run.NOTE
 
 
-def test_a_crash_leaves_no_line_so_the_signal_explanation_is_the_evidence_and_there_is_no_log(tmp_path):
+def test_a_crash_leaves_no_line_so_the_evidence_is_the_signal_explanation_and_the_core_not_the_log(tmp_path):
     out = replay(tmp_path, "log_crash")
     assert out["exit_code"] == 139 and "log" not in out and out["stdout"] == "log_writer: reading"
-    assert "SIGSEGV" in out["hints"][0]["cause"]
+    assert "SIGSEGV" in out["hints"][0]["cause"] and out["crash"]["frames"][0]["fn"] == "run_crash"
 
 
 @pytest.mark.parametrize("scenario", ["ok", "fail", "usage_error", "hang", "silent_hang"])

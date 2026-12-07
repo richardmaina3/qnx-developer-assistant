@@ -194,7 +194,10 @@ def test_a_program_that_worked_reads_clean_and_a_crash_leaves_no_warning_but_sho
     context, crashed = run_log_writer(workspace, "crash")
     assert crashed["exit_code"] == 139 and crashed["stdout"] == "log_writer: reading"
     out = asyncio.run(logs.make(context)())
-    assert out["message"] == "no warning or error was logged in this window" and out["also_logged"] == "log_writer: 1 info"
+    # a crash leaves no warning; the program's one info line may already be gone, because reading the core adds ssh logins
+    # (V59: slogger2 can drop a finished program's lines after a few logins), so it is shown only if it is still there
+    assert out["message"] == "no warning or error was logged in this window" and out.get("also_logged") in (None, "log_writer: 1 info")
+    assert crashed["crash"]["frames"][0]["fn"] == "run_crash"   # the evidence of the crash is in the run's own result
 
 
 @target_only

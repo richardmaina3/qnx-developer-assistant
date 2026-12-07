@@ -247,7 +247,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Copy a built program to the QNX QEMU target for its architecture (x86_64; aarch64le if set up) and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.",
+    "description": "Copy a built program to the QNX QEMU target for its architecture (x86_64; aarch64le if set up) and run it there, in the foreground or the background. Returns the exit code, output, run time, warnings it logged and, after a crash, where it crashed; the target kills it at the time limit. Build with qnx_build first.",
     "inputSchema": {
       "properties": {
         "args": {

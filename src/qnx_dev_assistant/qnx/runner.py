@@ -45,6 +45,7 @@ class RunResult:
     duration_s: float
     timed_out: bool = False
     truncated: bool = False
+    saved_bytes: int = 0   # with stdout_file: how many bytes of stdout were written to the file (stdout itself is then empty)
 
     @property
     def ok(self) -> bool:
@@ -62,6 +63,7 @@ class Runner(Protocol):
         stdin: bytes | None = None,
         max_output: int = DEFAULT_MAX_OUTPUT,
         allow_shell: bool = False,
+        stdout_file: str | os.PathLike[str] | None = None,
     ) -> RunResult: ...
 
 
@@ -115,6 +117,27 @@ class _Capture:
         return self.data.decode("utf-8", errors="replace")
 
 
+class _FileCapture:
+    """Like _Capture, but writes the bytes to a file (binary-safe) and keeps only a count: for output that is a file."""
+
+    def __init__(self, limit: int, handle: "object") -> None:
+        self.limit = limit
+        self.handle = handle
+        self.saved = 0
+        self.truncated = False
+
+    def add(self, chunk: bytes) -> None:
+        room = self.limit - self.saved
+        if room > 0:
+            self.handle.write(chunk[:room])  # type: ignore[attr-defined]
+            self.saved += min(len(chunk), room)
+        if len(chunk) > room:
+            self.truncated = True
+
+    def text(self) -> str:
+        return ""
+
+
 async def _drain(stream: asyncio.StreamReader | None, cap: _Capture) -> None:
     if stream is None:
         return
@@ -138,8 +161,18 @@ class CommandRunner:
         stdin: bytes | None = None,
         max_output: int = DEFAULT_MAX_OUTPUT,
         allow_shell: bool = False,
+        stdout_file: str | os.PathLike[str] | None = None,
     ) -> RunResult:
         items = check_argv(argv, allow_shell)
+        sink = None if stdout_file is None else open(stdout_file, "wb")   # the caller names a file it owns; stdout goes there
+        try:
+            return await self._run(items, cwd, env, timeout, stdin, max_output, sink)
+        finally:
+            if sink is not None:
+                sink.close()
+
+    async def _run(self, items: tuple[str, ...], cwd: str | os.PathLike[str] | None, env: Mapping[str, str] | None,
+                   timeout: float, stdin: bytes | None, max_output: int, sink: "object | None") -> RunResult:
         kwargs: dict = {}
         if os.name == "nt":
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
@@ -161,7 +194,8 @@ class CommandRunner:
         except OSError as exc:
             raise RunnerError(f"could not start {items[0]}: {exc.strerror or exc}") from exc
 
-        out, err = _Capture(max_output), _Capture(max_output)
+        out = _Capture(max_output) if sink is None else _FileCapture(max_output, sink)
+        err = _Capture(max_output)
         readers = [asyncio.create_task(_drain(proc.stdout, out)), asyncio.create_task(_drain(proc.stderr, err))]
         timed_out = False
         try:
@@ -200,4 +234,5 @@ class CommandRunner:
             duration_s=round(time.monotonic() - started, 3),
             timed_out=timed_out,
             truncated=out.truncated or err.truncated,
+            saved_bytes=out.saved if isinstance(out, _FileCapture) else 0,
         )

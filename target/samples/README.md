@@ -13,5 +13,7 @@ SDP environment loaded. They run on the x86_64 QEMU target.
 Each project has the files QNX's makefiles expect: `Makefile`, `common.mk`, the `nto/<cpu>/<variant>/`
 folders, and a `<name>.use` usage message (the build fails without it).
 
+The samples are built with `-g`, so a program that crashes (`log_writer crash`, `run_modes signal 11`) can be traced to its line.
+
 Try them with the tools: build, then run `run_modes` with each argument, start `message_server` in the
 background and run `message_client` while it is up, or start `log_writer` in the background and read the log.

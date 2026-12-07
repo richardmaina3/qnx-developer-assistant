@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from mcp import Client
 
+from crashkit import fake_sdp_env, replayer
 from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.fixtures.capture import RUN_SCENARIOS
 from qnx_dev_assistant.qnx.replay import ReplayRunner
@@ -57,8 +58,8 @@ def no_waiting(monkeypatch):
 def call_tool(tmp_path, scenario, runner=None, environ=None, **override):
     chosen = RUN_SCENARIOS[scenario]
     place(tmp_path, chosen.binary, remote_size(scenario))
-    runner = runner or ReplayRunner({"calls": scenario_calls(scenario)})
-    ctx = ToolContext(runner, environ=environ or {}, workspace=tmp_path)
+    runner = runner or replayer(scenario_calls(scenario))
+    ctx = ToolContext(runner, environ=environ or {}, workspace=tmp_path, sdp_env=fake_sdp_env(tmp_path))
     params = {"binary": chosen.binary, "args": list(chosen.args), "timeout_s": chosen.timeout_s,
               "background": chosen.background, **override}
     return asyncio.run(run.make(ctx)(**params)), runner

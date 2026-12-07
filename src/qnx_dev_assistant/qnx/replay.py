@@ -24,10 +24,13 @@ class ReplayRunner:
     it was recorded (a liveness check before and after a stop gives two different answers), and its
     last record repeats after that."""
 
-    def __init__(self, fixture: Mapping[str, Any]) -> None:
+    def __init__(self, fixture: Mapping[str, Any], by_program: Sequence[str] = ()) -> None:
+        """``by_program`` names host programs (the debugger) whose command lines hold temporary paths that differ on every
+        run: a call to one of them is matched by the program's name alone."""
         self.meta = dict(fixture.get("meta", {}))
         self._calls = list(fixture["calls"])
         self._served: dict[tuple[str, ...], int] = {}
+        self._by_program = {name.lower() for name in by_program}
         self.seen: list[tuple[str, ...]] = []
 
     async def run(
@@ -40,15 +43,24 @@ class ReplayRunner:
         stdin: bytes | None = None,
         max_output: int = DEFAULT_MAX_OUTPUT,
         allow_shell: bool = False,
+        stdout_file: str | os.PathLike[str] | None = None,
     ) -> RunResult:
         items = check_argv(argv, allow_shell)
         self.seen.append(items)
+        key = items
         matches = [call for call in self._calls if tuple(call["argv"]) == items]
+        program = Path(items[0].replace("\\", "/")).stem.lower()
+        if not matches and program in self._by_program:
+            key = (program,)
+            matches = [call for call in self._calls if Path(call["argv"][0].replace("\\", "/")).stem.lower() == program]
         if not matches:
             raise LookupError(f"no recorded output for argv {list(items)!r}; capture a fixture for it")
-        count = self._served.get(items, 0)
-        self._served[items] = count + 1
+        count = self._served.get(key, 0)
+        self._served[key] = count + 1
         call = matches[min(count, len(matches) - 1)]
+        saved = int(call.get("saved_bytes", 0)) if stdout_file is not None else 0
+        if stdout_file is not None:   # a recorded file is not stored: the file gets placeholder bytes of the recorded length (at most 4 KB)
+            Path(stdout_file).write_bytes(bytes(min(saved, 4096)))
         return RunResult(
             argv=items,
             returncode=call.get("returncode"),
@@ -56,6 +68,7 @@ class ReplayRunner:
             stderr=call.get("stderr", ""),
             duration_s=float(call.get("duration_s", 0.0)),
             timed_out=bool(call.get("timed_out", False)),
+            saved_bytes=saved,
         )
 
 
@@ -67,14 +80,17 @@ class RecordingRunner:
 
     async def run(self, argv: Sequence[str], **kwargs: Any) -> RunResult:
         result = await self._inner.run(argv, **kwargs)
-        self.calls.append({
+        entry = {
             "argv": list(result.argv),
             "returncode": result.returncode,
             "stdout": result.stdout,
             "stderr": result.stderr,
             "timed_out": result.timed_out,
             "duration_s": round(result.duration_s, 2),
-        })
+        }
+        if result.saved_bytes:
+            entry["saved_bytes"] = result.saved_bytes   # the file itself is not recorded
+        self.calls.append(entry)
         return result
 
     def save(self, path: str | os.PathLike[str]) -> None:

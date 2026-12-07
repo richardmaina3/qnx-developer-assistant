@@ -25,6 +25,46 @@
       "timed_out": false,
       "scenario": "ok",
       "how": "a program that prints two lines and exits 0",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
+      "duration_s": 1.1
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:25 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "ok",
+      "how": "a program that prints two lines and exits 0",
       "duration_s": 0.8
     },
     {
@@ -37,55 +77,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+        "rm -f /data/var/dumper/run_modes.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 0,
-      "stdout": "",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n272769026\n272777234\n272777236\n272805909\n@@qda-run\nrun_modes: ok\nrun_modes: finished normally\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.272769026..1 SLOG2_INFO\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "ok",
       "how": "a program that prints two lines and exits 0",
-      "duration_s": 0.6
-    },
-    {
-      "argv": [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "LogLevel=ERROR",
-        "-o",
-        "ConnectTimeout=10",
-        "qnx-qemu",
-        "ls -l /tmp/run_modes"
-      ],
-      "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:37 /tmp/run_modes\n",
-      "stderr": "",
-      "timed_out": false,
-      "scenario": "ok",
-      "how": "a program that prints two lines and exits 0",
-      "duration_s": 0.6
-    },
-    {
-      "argv": [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "LogLevel=ERROR",
-        "-o",
-        "ConnectTimeout=10",
-        "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
-      ],
-      "returncode": 0,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n206385154\n206393362\n206393364\n206413845\n@@qda-run\nrun_modes: ok\nrun_modes: finished normally\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.206385154..1 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\n",
-      "stderr": "",
-      "timed_out": false,
-      "scenario": "ok",
-      "how": "a program that prints two lines and exits 0",
-      "duration_s": 1.4
+      "duration_s": 1.6
     },
     {
       "argv": [
@@ -105,7 +105,7 @@
       "timed_out": false,
       "scenario": "fail",
       "how": "a program that prints to stderr and exits 3",
-      "duration_s": 0.6
+      "duration_s": 0.9
     },
     {
       "argv": [
@@ -125,7 +125,7 @@
       "timed_out": false,
       "scenario": "fail",
       "how": "a program that prints to stderr and exits 3",
-      "duration_s": 0.6
+      "duration_s": 0.9
     },
     {
       "argv": [
@@ -140,12 +140,12 @@
         "ls -l /tmp/run_modes"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:37 /tmp/run_modes\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:25 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "fail",
       "how": "a program that prints to stderr and exits 3",
-      "duration_s": 0.6
+      "duration_s": 0.8
     },
     {
       "argv": [
@@ -157,15 +157,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes fail; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/run_modes.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes fail; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 3,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n206884866\n206893074\n206893076\n206913557\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.206860306..0 SLOG2_INFO\nC 1 sshd_session.206860306 SLOG2_INFO\nC 1 sshd_session.206884866..1 SLOG2_INFO\nC 1 sshd_session.206852098..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n273276930\n273285138\n273285140\n273313813\n@@qda-run\n\n@@qda-log\nE 20\nT 0\n",
       "stderr": "run_modes: failing on purpose\n",
       "timed_out": false,
       "scenario": "fail",
       "how": "a program that prints to stderr and exits 3",
-      "duration_s": 1.1
+      "duration_s": 1.3
     },
     {
       "argv": [
@@ -205,7 +205,7 @@
       "timed_out": false,
       "scenario": "usage_error",
       "how": "a program started without its argument: usage on stderr, exit 2",
-      "duration_s": 0.7
+      "duration_s": 1.0
     },
     {
       "argv": [
@@ -220,12 +220,12 @@
         "ls -l /tmp/run_modes"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:37 /tmp/run_modes\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:26 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "usage_error",
       "how": "a program started without its argument: usage on stderr, exit 2",
-      "duration_s": 0.6
+      "duration_s": 0.8
     },
     {
       "argv": [
@@ -237,15 +237,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/run_modes.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 2,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n207384578\n207392786\n207392788\n207413269\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.207360018 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.207360018..0 SLOG2_INFO\nC 1 sshd_session.207384578..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n273784834\n273793042\n273793044\n273821717\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.273784834..1 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\n",
       "stderr": "usage: run_modes ok|fail|hang|silent_hang|signal N\n",
       "timed_out": false,
       "scenario": "usage_error",
       "how": "a program started without its argument: usage on stderr, exit 2",
-      "duration_s": 1.1
+      "duration_s": 1.5
     },
     {
       "argv": [
@@ -281,6 +281,26 @@
       ],
       "returncode": 0,
       "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "hang",
+      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:26 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "hang",
@@ -297,35 +317,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "ls -l /tmp/run_modes"
-      ],
-      "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:37 /tmp/run_modes\n",
-      "stderr": "",
-      "timed_out": false,
-      "scenario": "hang",
-      "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
-      "duration_s": 0.6
-    },
-    {
-      "argv": [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "LogLevel=ERROR",
-        "-o",
-        "ConnectTimeout=10",
-        "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 3 /tmp/run_modes hang; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/run_modes.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 3 /tmp/run_modes hang; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 137,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n207884290\n207892498\n207892500\n207912981\n@@qda-run\nrun_modes: waiting to be stopped\n\n@@qda-log\nE 20\nT 0\nC 12 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.207884290..1 SLOG2_INFO\nC 40 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n274292738\n274300946\n274300948\n274329621\n@@qda-run\nrun_modes: waiting to be stopped\n\n@@qda-log\nE 20\nT 0\nC 12 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.274292738..1 SLOG2_INFO\nC 40 io_usb_otg.282643 SLOG2_NOTICE\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "hang",
       "how": "a program that never exits, killed by the target after 3 s; stdout is line-buffered",
-      "duration_s": 4.3
+      "duration_s": 4.1
     },
     {
       "argv": [
@@ -345,7 +345,7 @@
       "timed_out": false,
       "scenario": "silent_hang",
       "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
-      "duration_s": 0.6
+      "duration_s": 0.5
     },
     {
       "argv": [
@@ -365,7 +365,7 @@
       "timed_out": false,
       "scenario": "silent_hang",
       "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -380,7 +380,7 @@
         "ls -l /tmp/run_modes"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:38 /tmp/run_modes\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:26 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "silent_hang",
@@ -397,15 +397,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 3 /tmp/run_modes silent_hang; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/run_modes.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 3 /tmp/run_modes silent_hang; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 137,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n208384002\n208392210\n208392212\n208412693\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 9 io_sock.163853 SLOG2_INFO\nC 30 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.208384002..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n274800642\n274808850\n274808852\n274837525\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 9 io_sock.163853 SLOG2_INFO\nC 30 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.274800642..1 SLOG2_INFO\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "silent_hang",
       "how": "the same, but stdout is block-buffered, so its line is lost when it is killed",
-      "duration_s": 4.1
+      "duration_s": 4.2
     },
     {
       "argv": [
@@ -425,7 +425,7 @@
       "timed_out": false,
       "scenario": "background_server",
       "how": "a server started in the background with a 30 s limit",
-      "duration_s": 0.8
+      "duration_s": 0.9
     },
     {
       "argv": [
@@ -445,7 +445,7 @@
       "timed_out": false,
       "scenario": "background_server",
       "how": "a server started in the background with a 30 s limit",
-      "duration_s": 0.8
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -460,12 +460,12 @@
         "ls -l /tmp/message_server"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14560 2026-12-04 15:38 /tmp/message_server\n",
+      "stdout": "-rwxr-xr-x  1 root root 26776 2026-12-04 19:26 /tmp/message_server\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "background_server",
       "how": "a server started in the background with a 30 s limit",
-      "duration_s": 0.7
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -500,7 +500,7 @@
         "slay -p message_server"
       ],
       "returncode": 1,
-      "stdout": "208912386\n",
+      "stdout": "275419138\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "background_server",
@@ -525,7 +525,7 @@
       "timed_out": false,
       "scenario": "background_server",
       "how": "a server started in the background with a 30 s limit",
-      "duration_s": 0.5
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -545,7 +545,7 @@
       "timed_out": false,
       "scenario": "client_with_server",
       "how": "a client run in the foreground while the server is up",
-      "duration_s": 0.5
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -565,7 +565,7 @@
       "timed_out": false,
       "scenario": "client_with_server",
       "how": "a client run in the foreground while the server is up",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -580,12 +580,12 @@
         "ls -l /tmp/message_client"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14464 2026-12-04 15:38 /tmp/message_client\n",
+      "stdout": "-rwxr-xr-x  1 root root 24944 2026-12-04 19:26 /tmp/message_client\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "client_with_server",
       "how": "a client run in the foreground while the server is up",
-      "duration_s": 0.7
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -597,10 +597,10 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/message_client hello; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/message_client.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/message_client hello; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 0,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n209408021\n209412116\n209424386\n209600530\n209608726\n209608727\n209629208\n@@qda-run\nmessage_client: reply \"pong: hello\"\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.209600530..1 SLOG2_INFO\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n275914773\n275918868\n275931138\n276107282\n276115478\n276115479\n276144152\n@@qda-run\nmessage_client: reply \"pong: hello\"\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.276107282..1 SLOG2_INFO\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "client_with_server",
@@ -625,7 +625,7 @@
       "timed_out": false,
       "scenario": "client_without_server",
       "how": "the client with no server running: it retries about 3 s, then exits 1",
-      "duration_s": 0.5
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -645,7 +645,7 @@
       "timed_out": false,
       "scenario": "client_without_server",
       "how": "the client with no server running: it retries about 3 s, then exits 1",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -660,12 +660,12 @@
         "ls -l /tmp/message_client"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14464 2026-12-04 15:38 /tmp/message_client\n",
+      "stdout": "-rwxr-xr-x  1 root root 24944 2026-12-04 19:27 /tmp/message_client\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "client_without_server",
       "how": "the client with no server running: it retries about 3 s, then exits 1",
-      "duration_s": 0.6
+      "duration_s": 0.5
     },
     {
       "argv": [
@@ -677,15 +677,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/message_client; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/message_client.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/message_client; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 1,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n210112514\n210120722\n210120724\n210141205\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 12 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.210112514..1 SLOG2_INFO\nC 40 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n276627458\n276635666\n276635668\n276664341\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 12 io_sock.163853 SLOG2_INFO\nC 40 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.276627458..1 SLOG2_INFO\n",
       "stderr": "message_client: no server named \"demo_server\" (start message_server first)\n",
       "timed_out": false,
       "scenario": "client_without_server",
       "how": "the client with no server running: it retries about 3 s, then exits 1",
-      "duration_s": 4.5
+      "duration_s": 4.2
     },
     {
       "argv": [
@@ -705,7 +705,7 @@
       "timed_out": false,
       "scenario": "background_quick_exit",
       "how": "a program started in the background that ends within the 2 s wait",
-      "duration_s": 0.8
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -725,7 +725,7 @@
       "timed_out": false,
       "scenario": "background_quick_exit",
       "how": "a program started in the background that ends within the 2 s wait",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -740,7 +740,7 @@
         "ls -l /tmp/run_modes"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:38 /tmp/run_modes\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:27 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "background_quick_exit",
@@ -805,7 +805,7 @@
       "timed_out": false,
       "scenario": "background_quick_exit",
       "how": "a program started in the background that ends within the 2 s wait",
-      "duration_s": 0.7
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -825,7 +825,7 @@
       "timed_out": false,
       "scenario": "background_hang",
       "how": "a background program whose 1 s limit ends during the 2 s wait",
-      "duration_s": 0.5
+      "duration_s": 0.9
     },
     {
       "argv": [
@@ -845,7 +845,7 @@
       "timed_out": false,
       "scenario": "background_hang",
       "how": "a background program whose 1 s limit ends during the 2 s wait",
-      "duration_s": 0.7
+      "duration_s": 0.6
     },
     {
       "argv": [
@@ -860,12 +860,12 @@
         "ls -l /tmp/run_modes"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:39 /tmp/run_modes\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:27 /tmp/run_modes\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "background_hang",
       "how": "a background program whose 1 s limit ends during the 2 s wait",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -905,7 +905,7 @@
       "timed_out": false,
       "scenario": "background_hang",
       "how": "a background program whose 1 s limit ends during the 2 s wait",
-      "duration_s": 0.9
+      "duration_s": 1.1
     },
     {
       "argv": [
@@ -925,6 +925,26 @@
       "timed_out": false,
       "scenario": "background_hang",
       "how": "a background program whose 1 s limit ends during the 2 s wait",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL log_writer"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "log_ok",
+      "how": "a program that logs three info lines and exits 0: nothing serious in the log, so no log in the result",
       "duration_s": 0.8
     },
     {
@@ -937,26 +957,6 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "slay -Q -s KILL log_writer"
-      ],
-      "returncode": 0,
-      "stdout": "",
-      "stderr": "",
-      "timed_out": false,
-      "scenario": "log_ok",
-      "how": "a program that logs three info lines and exits 0: nothing serious in the log, so no log in the result",
-      "duration_s": 0.6
-    },
-    {
-      "argv": [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "LogLevel=ERROR",
-        "-o",
-        "ConnectTimeout=10",
-        "qnx-qemu",
         "cat > /tmp/log_writer && chmod 755 /tmp/log_writer"
       ],
       "returncode": 0,
@@ -980,12 +980,12 @@
         "ls -l /tmp/log_writer"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14584 2026-12-04 15:39 /tmp/log_writer\n",
+      "stdout": "-rwxr-xr-x  1 root root 57392 2026-12-04 19:27 /tmp/log_writer\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_ok",
       "how": "a program that logs three info lines and exits 0: nothing serious in the log, so no log in the result",
-      "duration_s": 0.6
+      "duration_s": 0.9
     },
     {
       "argv": [
@@ -997,15 +997,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/log_writer.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 0,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n211636226\n211644434\n211644436\n211664917\n@@qda-run\nlog_writer: processed 128 samples\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 3 log_writer.211685398 SLOG2_INFO\nC 1 sshd_session.211636226..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n278159362\n278167570\n278167572\n278196245\n@@qda-run\nlog_writer: processed 128 samples\n\n@@qda-log\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.278159362..1 SLOG2_INFO\nC 3 log_writer.278216726 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_ok",
       "how": "a program that logs three info lines and exits 0: nothing serious in the log, so no log in the result",
-      "duration_s": 1.1
+      "duration_s": 1.4
     },
     {
       "argv": [
@@ -1025,7 +1025,7 @@
       "timed_out": false,
       "scenario": "log_fail",
       "how": "a program that exits 1 and prints nothing, but logged an error and a critical line saying why",
-      "duration_s": 0.5
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -1060,7 +1060,7 @@
         "ls -l /tmp/log_writer"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14584 2026-12-04 15:39 /tmp/log_writer\n",
+      "stdout": "-rwxr-xr-x  1 root root 57392 2026-12-04 19:27 /tmp/log_writer\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_fail",
@@ -1077,15 +1077,15 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer fail; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/log_writer.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer fail; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 1,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n212140034\n212148242\n212148244\n212168725\n@@qda-run\n\n@@qda-log\nL Dec 04 15:39:32.838           log_writer.212189206           log_writer    1      7     SLOG2_ERROR  log_writer: cannot open /etc/log_writer.conf: errno 2 (No such file or directory)\nL Dec 04 15:39:32.838           log_writer.212189206           log_writer    1      7  SLOG2_CRITICAL  log_writer: no configuration, giving up\nE 20\nT 0\nC 3 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.212140034..1 SLOG2_INFO\nC 1 sshd_session.212115474..0 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 log_writer.212189206 SLOG2_INFO\nC 1 sshd_session.212115474 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n278667266\n278675474\n278675476\n278704149\n@@qda-run\n\n@@qda-log\nL Dec 04 19:27:57.665           log_writer.278724630           log_writer    1      7     SLOG2_ERROR  log_writer: cannot open /etc/log_writer.conf: errno 2 (No such file or directory)\nL Dec 04 19:27:57.665           log_writer.278724630           log_writer    1      7  SLOG2_CRITICAL  log_writer: no configuration, giving up\nE 20\nT 0\nC 1 sshd_session.278667266..1 SLOG2_INFO\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 log_writer.278724630 SLOG2_INFO\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_fail",
       "how": "a program that exits 1 and prints nothing, but logged an error and a critical line saying why",
-      "duration_s": 1.1
+      "duration_s": 1.2
     },
     {
       "argv": [
@@ -1105,7 +1105,7 @@
       "timed_out": false,
       "scenario": "log_crash",
       "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
-      "duration_s": 0.6
+      "duration_s": 1.2
     },
     {
       "argv": [
@@ -1125,7 +1125,7 @@
       "timed_out": false,
       "scenario": "log_crash",
       "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
-      "duration_s": 0.6
+      "duration_s": 1.3
     },
     {
       "argv": [
@@ -1140,12 +1140,12 @@
         "ls -l /tmp/log_writer"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14584 2026-12-04 15:39 /tmp/log_writer\n",
+      "stdout": "-rwxr-xr-x  1 root root 57392 2026-12-04 19:28 /tmp/log_writer\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_crash",
       "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
-      "duration_s": 0.7
+      "duration_s": 1.3
     },
     {
       "argv": [
@@ -1157,15 +1157,74 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer crash; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/log_writer.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 10 /tmp/log_writer crash; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 139,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n212639746\n212647954\n212647956\n212668437\n@@qda-run\nlog_writer: reading\n\n@@qda-log\nE 20\nT 0\nC 1 log_writer.212688918 SLOG2_INFO\nC 3 io_sock.163853 SLOG2_INFO\nC 10 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.212639746..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n279175170\n279183378\n279183380\n279212053\n@@qda-run\nlog_writer: reading\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.279175170..1 SLOG2_INFO\nC 6 io_sock.163853 SLOG2_INFO\nC 1 log_writer.279232534 SLOG2_INFO\nC 20 io_usb_otg.282643 SLOG2_NOTICE\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "log_crash",
       "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
-      "duration_s": 1.5
+      "duration_s": 2.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat /data/var/dumper/log_writer.core && rm -f /data/var/dumper/log_writer.core"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "log_crash",
+      "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
+      "saved_bytes": 3420160,
+      "duration_s": 2.0
+    },
+    {
+      "argv": [
+        "C:/Users/<USER>/qnx800/host/win64/x86_64/usr/bin\\ntox86_64-gdb.EXE",
+        "-batch",
+        "-nx",
+        "-iex",
+        "set auto-load off",
+        "-iex",
+        "set debuginfod enabled off",
+        "-iex",
+        "set confirm off",
+        "-iex",
+        "set pagination off",
+        "-iex",
+        "set style enabled off",
+        "-iex",
+        "set width 0",
+        "-iex",
+        "set height 0",
+        "-iex",
+        "set print elements 24",
+        "-iex",
+        "set print repeats 6",
+        "-iex",
+        "set print frame-arguments scalars",
+        "-ex",
+        "bt full 5",
+        "C:\\Users\\<USER>\\dev\\qnx-developer-assistant\\target\\samples\\log_writer\\nto\\x86_64\\o\\log_writer",
+        "crash.core"
+      ],
+      "returncode": 0,
+      "stdout": "[New pid 279232534 tid 1]\r\nCore was generated by `/tmp/log_writer'.\r\nProgram terminated with signal SIGSEGV, Segmentation fault.\r\n#0  0x0000001dc7d1adc5 in (anonymous namespace)::run_crash (log=0x25e7b4b020 <ubiquitous_instance>) at C:/Users/<USER>/dev/qnx-developer-assistant/target/samples/log_writer/log_writer.cpp:75\r\n75\t    *nothing = 1;\r\n#0  0x0000001dc7d1adc5 in (anonymous namespace)::run_crash (log=0x25e7b4b020 <ubiquitous_instance>) at C:/Users/<USER>/dev/qnx-developer-assistant/target/samples/log_writer/log_writer.cpp:75\r\n        nothing = 0x0\r\n#1  main (argc=<optimized out>, argv=<optimized out>) at C:/Users/<USER>/dev/qnx-developer-assistant/target/samples/log_writer/log_writer.cpp:118\r\n        mode = {__data_ = 0x3ddf7b1cdb \"crash\", __size_ = 5}\r\n        period_ms = 1000\r\n        log = 0x25e7b4b020 <ubiquitous_instance>\r\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "log_crash",
+      "how": "a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line",
+      "duration_s": 1.4
     },
     {
       "argv": [
@@ -1205,7 +1264,7 @@
       "timed_out": false,
       "scenario": "object_file",
       "how": "an object file, sent to the target on purpose past the tool's own check to record what the target says",
-      "duration_s": 0.6
+      "duration_s": 0.8
     },
     {
       "argv": [
@@ -1220,7 +1279,7 @@
         "ls -l /tmp/run_modes.o"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 4720 2026-12-04 15:39 /tmp/run_modes.o\n",
+      "stdout": "-rwxr-xr-x  1 root root 154752 2026-12-04 19:28 /tmp/run_modes.o\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "object_file",
@@ -1237,10 +1296,10 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes.o; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/run_modes.o.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/run_modes.o; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 126,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n213139458\n213147666\n213147668\n213168149\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.213139458..1 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n279724034\n279732242\n279732244\n279760917\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.279724034..1 SLOG2_INFO\n",
       "stderr": "timeout: exec /tmp/run_modes.o: Exec format error\n",
       "timed_out": false,
       "scenario": "object_file",
@@ -1265,7 +1324,7 @@
       "timed_out": false,
       "scenario": "wrong_loader",
       "how": "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
-      "duration_s": 1.0
+      "duration_s": 0.5
     },
     {
       "argv": [
@@ -1285,7 +1344,7 @@
       "timed_out": false,
       "scenario": "wrong_loader",
       "how": "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
-      "duration_s": 0.6
+      "duration_s": 0.7
     },
     {
       "argv": [
@@ -1300,12 +1359,12 @@
         "ls -l /tmp/wrong_loader"
       ],
       "returncode": 0,
-      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 15:39 /tmp/wrong_loader\n",
+      "stdout": "-rwxr-xr-x  1 root root 107584 2026-12-04 19:28 /tmp/wrong_loader\n",
       "stderr": "",
       "timed_out": false,
       "scenario": "wrong_loader",
       "how": "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
-      "duration_s": 0.7
+      "duration_s": 0.8
     },
     {
       "argv": [
@@ -1317,10 +1376,10 @@
         "-o",
         "ConnectTimeout=10",
         "qnx-qemu",
-        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/wrong_loader ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+        "rm -f /data/var/dumper/wrong_loader.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 5 /tmp/wrong_loader ok; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
       ],
       "returncode": 126,
-      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n213639170\n213647378\n213647380\n213667861\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 6 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.213639170..1 SLOG2_INFO\nC 20 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.213606402..1 SLOG2_INFO\nC 1 sshd_session.213614610..0 SLOG2_INFO\nC 1 sshd_session.213614610 SLOG2_INFO\n",
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n280231938\n280240146\n280240148\n280268821\n@@qda-run\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.280231938..1 SLOG2_INFO\n",
       "stderr": "timeout: exec /tmp/wrong_loader: Can't access shared library\n",
       "timed_out": false,
       "scenario": "wrong_loader",

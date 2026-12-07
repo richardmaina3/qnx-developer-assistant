@@ -294,7 +294,7 @@ async def _clean_target(runner: Runner, alias: str) -> None:
     """Stop the sample programs and delete their files from the target's /tmp (names are fixed here)."""
     for program in _SAMPLE_PROGRAMS:
         await ssh_run(runner, "stop_program", alias=alias, name=program, timeout=20)
-    files = " ".join(f"/tmp/{p} /tmp/{p}.log" for p in _SAMPLE_PROGRAMS)
+    files = " ".join(f"/tmp/{p} /tmp/{p}.log /data/var/dumper/{p}.core" for p in _SAMPLE_PROGRAMS)
     await runner.run(ssh_argv(alias, f"rm -f {files}"), env=ssh_environment(), cwd=tempfile.gettempdir(), timeout=20)
 
 
@@ -307,10 +307,12 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
     ``scenarios`` defaults to RUN_SCENARIOS (the other set is SIGNAL_SCENARIOS).
     """
     from ..context import ToolContext
+    from ..qnx.sdp_env import capture_sdp_env
     from ..tools.core import run
 
     chosen = (RUN_SCENARIOS if arch == "x86_64" else AARCH64_SCENARIOS) if scenarios is None else scenarios
     alias, shown_as = _alias_for(arch)
+    sdp_environment = await capture_sdp_env(runner)
     root = Path(samples).resolve()
     missing = [s.binary for s in chosen.values() if s.variant != "wrong_loader" and not (root / s.binary).is_file()]
     if missing:
@@ -338,7 +340,9 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
                     workspace = Path(tmp)
                 elif scenario.variant == "object_file":  # past the pre-flight check, so the target itself is asked
                     stack.enter_context(mock.patch.object(run, "_locate", lambda ctx, b, background: (root / b, Path(b).name, "x86_64")))
-                await run.make(ToolContext(rec, workspace=workspace))(
+                # The SDP environment is read once with the real runner: a crash is traced with the SDP's gdb, and capturing
+                # the environment script's output into the fixture would record the host's paths.
+                await run.make(ToolContext(rec, workspace=workspace, sdp_env=sdp_environment))(
                     binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s, background=scenario.background)
             calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
             await _clean_target(runner, alias)

@@ -67,7 +67,8 @@ def test_the_run_scenarios_name_programs_that_exist_in_the_samples():
 
 def test_the_samples_hold_no_machine_paths_or_personal_names():
     for path in SAMPLES.rglob("*"):
-        if path.is_file() and path.suffix in {".cpp", ".use", ".md", ".mk", ""}:
+        built = "nto" in path.relative_to(SAMPLES).parts and path.name != "Makefile"   # build output (debug info holds the build path), not committed
+        if path.is_file() and not built and path.suffix in {".cpp", ".use", ".md", ".mk", ""}:
             text = path.read_text(encoding="utf-8", errors="ignore")
             assert not re.search(r"[A-Za-z]:\\|/home/|/Users/|OneDrive", text), path
 

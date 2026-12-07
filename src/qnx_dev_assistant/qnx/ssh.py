@@ -117,6 +117,10 @@ WINDOW_AWK = (
     'END{{print "E "e+0;print "T "t+0;for(k in c)print "C "c[k]" "k}}'
 )
 
+# Where the target's dumper writes the core file of a program that faults: `dumper -d /data/var/dumper -D cores` in the
+# start-up script of an image made with mkqnximage, as <program name>.core (read from /proc/boot/startup.sh on the target).
+DUMPER_DIR = "/data/var/dumper"
+
 TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     RemoteTemplate("echo_ok", "echo ok"),
     RemoteTemplate("uname", "uname -a"),
@@ -150,11 +154,16 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     # "@@qda-run" and the last "@@qda-log"; the exit status is the program's, passed on by `exit`.
     RemoteTemplate(
         "run_timed_logged",
+        "rm -f " + DUMPER_DIR + "/{name}.core 2>/dev/null; "
         "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; "
         "timeout -s KILL {seconds} {path}{args}; r=$?; printf '\\n@@qda-log\\n'; "
         "slog2info -S -t 2>/dev/null | awk -v s=\"$s\" '" + WINDOW_AWK + "' 2>/dev/null; exit $r",
-        {"seconds": "uint", "path": "target_file", "args": "args"},
+        {"seconds": "uint", "path": "target_file", "args": "args", "name": "process_name"},
     ),
+    # The core file a faulting program left, copied to the host (the runner streams stdout to a file) and removed from the
+    # target only when the copy succeeded: the target's /data partition is small and also holds the ssh keys. The run command
+    # above removes an old core first, so a core found afterwards belongs to that run.
+    RemoteTemplate("core_take", "cat " + DUMPER_DIR + "/{name}.core && rm -f " + DUMPER_DIR + "/{name}.core", {"name": "process_name"}),
     # Detached start: no stdin, output to a log file, and the exit status appended to it as "[exit N]".
     # The redirects are an `exec` inside the subshell: with the redirects written after the group, the
     # target's shell keeps the ssh session open until the program ends (measured, 2026-12-04).
@@ -200,9 +209,12 @@ async def ssh_run(
     stdin: bytes | None = None,
     timeout: float = 30.0,
     log_level: str = "ERROR",
+    stdout_file: "str | os.PathLike[str] | None" = None,
+    max_output: int | None = None,
     **values: str,
 ) -> RunResult:
-    """Run one fixed template on the target and return the result."""
+    """Run one fixed template on the target and return the result. With ``stdout_file`` the command's output is
+    written to that file instead of being returned (binary-safe, at most ``max_output`` bytes)."""
     try:
         tpl = TEMPLATES[template]
     except KeyError:
@@ -211,9 +223,14 @@ async def ssh_run(
     # ssh runs from the temporary folder: a Git-for-Windows ssh treats the Windows-style
     # "UserKnownHostsFile NUL" as a file name and would write a file called NUL into the
     # server's working folder, which is usually the user's project.
+    extra: dict[str, object] = {}
+    if stdout_file is not None:
+        extra["stdout_file"] = stdout_file
+    if max_output is not None:
+        extra["max_output"] = max_output
     return await runner.run(
         ssh_argv(alias or target_alias(), command, log_level), env=ssh_environment(), stdin=stdin, timeout=timeout,
-        cwd=tempfile.gettempdir(),
+        cwd=tempfile.gettempdir(), **extra,
     )
 
 

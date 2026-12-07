@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from crashkit import fake_sdp_env, replayer
 from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.explain import LAST_SIGNAL, SIGNAL_BASE, explain_exit, load_exit_codes
 from qnx_dev_assistant.fixtures.capture import ENDING_SIGNALS, OTHER_SIGNALS, RUN_SCENARIOS, SIGNAL_SCENARIOS
@@ -37,7 +38,7 @@ def run_scenario(tmp_path, number):
     path = tmp_path / scenario.binary
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(head + bytes(size - len(head)))
-    ctx = ToolContext(ReplayRunner({"calls": scenario_calls(f"signal_{number}")}), environ={}, workspace=tmp_path)
+    ctx = ToolContext(replayer(scenario_calls(f"signal_{number}")), environ={}, workspace=tmp_path, sdp_env=fake_sdp_env(tmp_path))
     return asyncio.run(run.make(ctx)(binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s))
 
 

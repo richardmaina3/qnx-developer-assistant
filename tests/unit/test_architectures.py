@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 from mcp import Client
 
+from crashkit import fake_sdp_env, replayer
 from qnx_dev_assistant.context import ToolContext
 from qnx_dev_assistant.qnx import ssh
 from qnx_dev_assistant.qnx.runner import RunResult
@@ -359,7 +360,7 @@ def replay_aarch64(tmp_path, scenario):
     calls = captured("run-scenarios-aarch64.json", scenario)
     size = int(next(c for c in calls if c["argv"][-1].startswith("ls -l "))["stdout"].split()[4])
     place(tmp_path, chosen.binary, 183, size)
-    ctx = ToolContext(ReplayRunner({"calls": calls}), environ=TWO, workspace=tmp_path)
+    ctx = ToolContext(replayer(calls), environ=TWO, workspace=tmp_path, sdp_env=fake_sdp_env(tmp_path))
     out = asyncio.run(run.make(ctx)(binary=chosen.binary, args=list(chosen.args), timeout_s=chosen.timeout_s, background=chosen.background))
     return out, ctx
 
@@ -398,7 +399,7 @@ def test_the_aarch64_scenarios_are_the_x86_64_ones_for_the_same_programs_built_f
 
 
 def test_every_command_in_the_aarch64_capture_went_to_the_aarch64_alias():
-    assert {call["argv"][-2] for call in captured("run-scenarios-aarch64.json")} == {A64}
+    assert {call["argv"][-2] for call in captured("run-scenarios-aarch64.json") if call["argv"][0] == "ssh"} == {A64}   # the host gdb calls name no alias
     assert {call["argv"][-2] for call in captured("target-basic-aarch64.json")} == {A64}
 
 

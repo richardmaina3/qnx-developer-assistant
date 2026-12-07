@@ -124,6 +124,8 @@ def scrub_fixture(fixture: Mapping[str, Any], alias: str = DEFAULT_ALIAS, max_li
         for key in ("scenario", "how"):
             if key in call:
                 entry[key] = scrub_text(str(call[key]))
+        if isinstance(call.get("saved_bytes"), int) and call["saved_bytes"] > 0:   # a file that was streamed off the target: only its size is kept
+            entry["saved_bytes"] = call["saved_bytes"]
         if isinstance(call.get("duration_s"), (int, float)):  # how long it took, so replay can tell a timeout kill
             entry["duration_s"] = round(float(call["duration_s"]), 1)
         calls.append(entry)

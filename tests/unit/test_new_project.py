@@ -71,7 +71,7 @@ def test_the_make_files_are_the_ones_the_samples_use_and_only_common_mk_names_th
         for project, files in new_project.render(template, "demo").items():
             for relative in MAKE_FILES:
                 if relative == "common.mk":
-                    assert f"\nNAME={project}\n" in files[relative] and "CCFLAGS+=-std=c++17 -Wall -Wextra" in files[relative]
+                    assert f"\nNAME={project}\n" in files[relative] and "CXXFLAGS+=-std=gnu++17 -Wall -Wextra -g" in files[relative]
                     assert files[relative].rstrip().splitlines()[-1] == "include $(MKFILES_ROOT)/qtargets.mk"
                 else:
                     assert files[relative] == (sample / relative).read_text(encoding="utf-8").replace("\r\n", "\n"), (project, relative)
