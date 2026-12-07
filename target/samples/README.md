@@ -6,7 +6,7 @@ SDP environment loaded. They run on the x86_64 QEMU target.
 
 | Folder | What it shows |
 |---|---|
-| `run_modes` | One program, four behaviours chosen by argument: exit 0, exit 3, hang, and hang with block-buffered output (the output is lost when the program is killed) |
+| `run_modes` | One program, behaviours chosen by argument: exit 0, exit 3, hang, hang with block-buffered output (the output is lost when the program is killed), and `signal N`, which raises signal N in itself so the exit status 128 + N can be seen |
 | `message_server`, `message_client` | QNX native message passing: the server registers a name and answers with `MsgReceive` and `MsgReply`; the client finds it with `name_open` and sends with `MsgSend`. A reply delay keeps the client blocked waiting for its reply |
 | `log_writer` | Writes to the QNX system log with `slog2_register` and `slog2f`. `ok` logs three info lines and exits 0; `fail` logs why it cannot start and exits 1, printing nothing; `crash` logs a line and then dereferences a null pointer; a period in milliseconds keeps it logging (an error, a warning and an info line, then a heartbeat and a warning every third) until it is stopped |
 

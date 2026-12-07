@@ -15,7 +15,7 @@ Copy a built x86_64 program to the QNX QEMU target and run it there, in the fore
 | `background` | boolean | no | Return after about 2 s; output goes to /tmp/<name>.log |
 
 ## Success metric
-The size on the target equals the local size. Exit code and output match a direct ssh run on three programs (success, non-zero exit, hang), and a program that hangs is killed by the target within its limit.
+The size on the target equals the local size. Exit code and output match a direct ssh run on three programs (success, non-zero exit, hang), and a program that hangs is killed by the target within its limit. A program ended by a signal comes back with the signal named and what to look at next, for every exit status from 129 to 159, each checked against the status the target gave when that signal was raised.
 
 ## Example output
 ```json

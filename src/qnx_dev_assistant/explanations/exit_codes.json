@@ -1,0 +1,276 @@
+{
+ "ending": [
+  {
+   "id": "exit-129-sighup",
+   "signal": 1,
+   "name": "SIGHUP",
+   "cause": "Exit 129 = 128 + 1: ended by signal 1 (SIGHUP), a hang-up signal.",
+   "next": "Only something that sends SIGHUP ends a program this way: a closed terminal, slay -s HUP, or a raise or kill call in the code.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_1"
+   }
+  },
+  {
+   "id": "exit-130-sigint",
+   "signal": 2,
+   "name": "SIGINT",
+   "cause": "Exit 130 = 128 + 2: ended by signal 2 (SIGINT), the interrupt signal (what Ctrl-C sends).",
+   "next": "Something interrupted it on purpose: slay -s INT, a kill call, or raise(SIGINT) in the code.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_2"
+   }
+  },
+  {
+   "id": "exit-131-sigquit",
+   "signal": 3,
+   "name": "SIGQUIT",
+   "cause": "Exit 131 = 128 + 3: ended by signal 3 (SIGQUIT), the quit signal.",
+   "next": "Something sent it on purpose: slay -s QUIT, a kill call, or raise(SIGQUIT) in the code.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_3"
+   }
+  },
+  {
+   "id": "exit-132-sigill",
+   "signal": 4,
+   "name": "SIGILL",
+   "cause": "Exit 132 = 128 + 4: ended by signal 4 (SIGILL), an illegal instruction: the CPU met code it cannot run.",
+   "next": "Often a call through a corrupted function pointer or a smashed return address. Check array bounds and stack buffers in the code that ran last.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_4"
+   }
+  },
+  {
+   "id": "exit-133-sigtrap",
+   "signal": 5,
+   "name": "SIGTRAP",
+   "cause": "Exit 133 = 128 + 5: ended by signal 5 (SIGTRAP), a trace trap: a breakpoint or trap instruction was reached.",
+   "next": "Look for __builtin_trap() or a leftover breakpoint in the code.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_5"
+   }
+  },
+  {
+   "id": "exit-134-sigabrt",
+   "signal": 6,
+   "name": "SIGABRT",
+   "cause": "Exit 134 = 128 + 6: ended by signal 6 (SIGABRT), abort(), called by the program or by a failed assert() or runtime check.",
+   "next": "Read its stderr just before the end: a failed assert prints the condition there. Otherwise search the code for abort() and assert().",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_6"
+   }
+  },
+  {
+   "id": "exit-135-sigemt",
+   "signal": 7,
+   "name": "SIGEMT",
+   "cause": "Exit 135 = 128 + 7: ended by signal 7 (SIGEMT), an EMT instruction trap (rare).",
+   "next": "Check whether your code or a command is sending signal 7.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_7"
+   }
+  },
+  {
+   "id": "exit-136-sigfpe",
+   "signal": 8,
+   "name": "SIGFPE",
+   "cause": "Exit 136 = 128 + 8: ended by signal 8 (SIGFPE), an arithmetic fault, such as an integer divide by zero.",
+   "next": "Check divisions whose divisor can be zero, and integer overflow, in the code that ran last.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_8"
+   }
+  },
+  {
+   "id": "exit-137-sigkill",
+   "signal": 9,
+   "name": "SIGKILL",
+   "cause": "Exit 137 = 128 + 9: ended by signal 9 (SIGKILL), a kill that no program can refuse or handle.",
+   "next": "qnx_run's time limit (timeout_s) sends it, and so does slay -9. If you did not expect that, raise timeout_s or find what kills it.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_9"
+   }
+  },
+  {
+   "id": "exit-138-sigbus",
+   "signal": 10,
+   "name": "SIGBUS",
+   "cause": "Exit 138 = 128 + 10: ended by signal 10 (SIGBUS), a bus error: a memory access the hardware cannot do.",
+   "next": "Check pointer casts that break alignment, and mapped files that shrank. A bad address is SIGSEGV (139) instead.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_10"
+   }
+  },
+  {
+   "id": "exit-139-sigsegv",
+   "signal": 11,
+   "name": "SIGSEGV",
+   "cause": "Exit 139 = 128 + 11: ended by signal 11 (SIGSEGV), a segmentation fault: the program used memory it does not own.",
+   "next": "Typical causes: a null or dangling pointer, or a buffer overrun. Print to stderr before suspect lines to find where; stdout is lost when it dies.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_11"
+   }
+  },
+  {
+   "id": "exit-140-sigsys",
+   "signal": 12,
+   "name": "SIGSYS",
+   "cause": "Exit 140 = 128 + 12: ended by signal 12 (SIGSYS), a bad argument to a system call.",
+   "next": "Check the arguments of the last system calls the code made.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_12"
+   }
+  },
+  {
+   "id": "exit-141-sigpipe",
+   "signal": 13,
+   "name": "SIGPIPE",
+   "cause": "Exit 141 = 128 + 13: ended by signal 13 (SIGPIPE), a write to a pipe or socket that nothing reads.",
+   "next": "Start the reading side first, or ignore SIGPIPE and check what write() returns.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_13"
+   }
+  },
+  {
+   "id": "exit-142-sigalrm",
+   "signal": 14,
+   "name": "SIGALRM",
+   "cause": "Exit 142 = 128 + 14: ended by signal 14 (SIGALRM), an alarm or timer expiring with nothing to handle it.",
+   "next": "Install a handler for SIGALRM, or cancel the timer before it expires.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_14"
+   }
+  },
+  {
+   "id": "exit-143-sigterm",
+   "signal": 15,
+   "name": "SIGTERM",
+   "cause": "Exit 143 = 128 + 15: ended by signal 15 (SIGTERM), a request to terminate that the program did not handle.",
+   "next": "slay and kill send it by default, so it is normal when something stopped the program. Handle SIGTERM if it must clean up first.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_15"
+   }
+  },
+  {
+   "id": "exit-144-sigusr1",
+   "signal": 16,
+   "name": "SIGUSR1",
+   "cause": "Exit 144 = 128 + 16: ended by signal 16 (SIGUSR1), a user-defined signal that nothing handled.",
+   "next": "Install a handler with sigaction, or find what sends signal 16.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_16"
+   }
+  },
+  {
+   "id": "exit-145-sigusr2",
+   "signal": 17,
+   "name": "SIGUSR2",
+   "cause": "Exit 145 = 128 + 17: ended by signal 17 (SIGUSR2), a user-defined signal that nothing handled.",
+   "next": "Install a handler with sigaction, or find what sends signal 17.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_17"
+   }
+  },
+  {
+   "id": "exit-150-sigpoll",
+   "signal": 22,
+   "name": "SIGPOLL",
+   "cause": "Exit 150 = 128 + 22: ended by signal 22 (SIGPOLL), signal-driven I/O (a descriptor became ready) with no handler.",
+   "next": "Install a handler, or stop enabling signal-driven I/O on that descriptor.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_22"
+   }
+  },
+  {
+   "id": "exit-156-sigvtalrm",
+   "signal": 28,
+   "name": "SIGVTALRM",
+   "cause": "Exit 156 = 128 + 28: ended by signal 28 (SIGVTALRM), a virtual timer expiring with nothing to handle it.",
+   "next": "Install a handler, or cancel the timer set with setitimer.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_28"
+   }
+  },
+  {
+   "id": "exit-157-sigprof",
+   "signal": 29,
+   "name": "SIGPROF",
+   "cause": "Exit 157 = 128 + 29: ended by signal 29 (SIGPROF), a profiling timer expiring with nothing to handle it.",
+   "next": "Install a handler, or cancel the profiling timer set with setitimer.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_29"
+   }
+  },
+  {
+   "id": "exit-158-sigxcpu",
+   "signal": 30,
+   "name": "SIGXCPU",
+   "cause": "Exit 158 = 128 + 30: ended by signal 30 (SIGXCPU), the program exceeding its CPU time limit.",
+   "next": "Check the limit set with setrlimit, or make the program do less work.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_30"
+   }
+  },
+  {
+   "id": "exit-159-sigxfsz",
+   "signal": 31,
+   "name": "SIGXFSZ",
+   "cause": "Exit 159 = 128 + 31: ended by signal 31 (SIGXFSZ), the program exceeding its file size limit.",
+   "next": "Check the limit set with setrlimit, or write smaller files.",
+   "evidence": {
+    "fixture": "signals.json",
+    "scenario": "signal_31"
+   }
+  }
+ ],
+ "not_a_signal": {
+  "id": "exit-above-128-no-signal",
+  "signals": [
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "cause": "Exit {code} = 128 + {signal}, but signal {signal} does not end a program on QNX, so no signal produced this status.",
+  "next": "The program most likely returned {code} itself. Look for exit({code}) or a return value computed from an error count.",
+  "evidence": {
+   "fixture": "signals.json",
+   "scenarios": [
+    "signal_18",
+    "signal_19",
+    "signal_20",
+    "signal_21",
+    "signal_23",
+    "signal_24",
+    "signal_25",
+    "signal_26",
+    "signal_27"
+   ]
+  }
+ }
+}

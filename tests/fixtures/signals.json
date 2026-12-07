@@ -1,0 +1,2491 @@
+{
+  "meta": {
+    "tool": "capture_fixture",
+    "captured": "2026-12-07",
+    "note": "qnx_run run on the real target with the sample programs; see each call's scenario and how",
+    "sdp_version": "8.0.0",
+    "target_os": "QNX"
+  },
+  "calls": [
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_1",
+      "how": "run_modes raises signal 1 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_1",
+      "how": "run_modes raises signal 1 in itself, which ends the program",
+      "duration_s": 0.9
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_1",
+      "how": "run_modes raises signal 1 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 1"
+      ],
+      "returncode": 129,
+      "stdout": "run_modes: raising signal 1\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_1",
+      "how": "run_modes raises signal 1 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_2",
+      "how": "run_modes raises signal 2 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_2",
+      "how": "run_modes raises signal 2 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_2",
+      "how": "run_modes raises signal 2 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 2"
+      ],
+      "returncode": 130,
+      "stdout": "run_modes: raising signal 2\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_2",
+      "how": "run_modes raises signal 2 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_3",
+      "how": "run_modes raises signal 3 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_3",
+      "how": "run_modes raises signal 3 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_3",
+      "how": "run_modes raises signal 3 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 3"
+      ],
+      "returncode": 131,
+      "stdout": "run_modes: raising signal 3\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_3",
+      "how": "run_modes raises signal 3 in itself, which ends the program",
+      "duration_s": 1.0
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_4",
+      "how": "run_modes raises signal 4 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_4",
+      "how": "run_modes raises signal 4 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_4",
+      "how": "run_modes raises signal 4 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 4"
+      ],
+      "returncode": 132,
+      "stdout": "run_modes: raising signal 4\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_4",
+      "how": "run_modes raises signal 4 in itself, which ends the program",
+      "duration_s": 1.0
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_5",
+      "how": "run_modes raises signal 5 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_5",
+      "how": "run_modes raises signal 5 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_5",
+      "how": "run_modes raises signal 5 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 5"
+      ],
+      "returncode": 133,
+      "stdout": "run_modes: raising signal 5\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_5",
+      "how": "run_modes raises signal 5 in itself, which ends the program",
+      "duration_s": 1.1
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_6",
+      "how": "run_modes raises signal 6 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_6",
+      "how": "run_modes raises signal 6 in itself, which ends the program",
+      "duration_s": 1.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_6",
+      "how": "run_modes raises signal 6 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 6"
+      ],
+      "returncode": 134,
+      "stdout": "run_modes: raising signal 6\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_6",
+      "how": "run_modes raises signal 6 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_7",
+      "how": "run_modes raises signal 7 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_7",
+      "how": "run_modes raises signal 7 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:43 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_7",
+      "how": "run_modes raises signal 7 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 7"
+      ],
+      "returncode": 135,
+      "stdout": "run_modes: raising signal 7\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_7",
+      "how": "run_modes raises signal 7 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_8",
+      "how": "run_modes raises signal 8 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_8",
+      "how": "run_modes raises signal 8 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_8",
+      "how": "run_modes raises signal 8 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 8"
+      ],
+      "returncode": 136,
+      "stdout": "run_modes: raising signal 8\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_8",
+      "how": "run_modes raises signal 8 in itself, which ends the program",
+      "duration_s": 1.0
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_9",
+      "how": "run_modes raises signal 9 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_9",
+      "how": "run_modes raises signal 9 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_9",
+      "how": "run_modes raises signal 9 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 9"
+      ],
+      "returncode": 137,
+      "stdout": "run_modes: raising signal 9\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_9",
+      "how": "run_modes raises signal 9 in itself, which ends the program",
+      "duration_s": 0.9
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_10",
+      "how": "run_modes raises signal 10 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_10",
+      "how": "run_modes raises signal 10 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_10",
+      "how": "run_modes raises signal 10 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 10"
+      ],
+      "returncode": 138,
+      "stdout": "run_modes: raising signal 10\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_10",
+      "how": "run_modes raises signal 10 in itself, which ends the program",
+      "duration_s": 1.1
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_11",
+      "how": "run_modes raises signal 11 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_11",
+      "how": "run_modes raises signal 11 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_11",
+      "how": "run_modes raises signal 11 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 11"
+      ],
+      "returncode": 139,
+      "stdout": "run_modes: raising signal 11\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_11",
+      "how": "run_modes raises signal 11 in itself, which ends the program",
+      "duration_s": 1.1
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_12",
+      "how": "run_modes raises signal 12 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_12",
+      "how": "run_modes raises signal 12 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_12",
+      "how": "run_modes raises signal 12 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 12"
+      ],
+      "returncode": 140,
+      "stdout": "run_modes: raising signal 12\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_12",
+      "how": "run_modes raises signal 12 in itself, which ends the program",
+      "duration_s": 0.9
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_13",
+      "how": "run_modes raises signal 13 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_13",
+      "how": "run_modes raises signal 13 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_13",
+      "how": "run_modes raises signal 13 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 13"
+      ],
+      "returncode": 141,
+      "stdout": "run_modes: raising signal 13\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_13",
+      "how": "run_modes raises signal 13 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_14",
+      "how": "run_modes raises signal 14 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_14",
+      "how": "run_modes raises signal 14 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_14",
+      "how": "run_modes raises signal 14 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 14"
+      ],
+      "returncode": 142,
+      "stdout": "run_modes: raising signal 14\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_14",
+      "how": "run_modes raises signal 14 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_15",
+      "how": "run_modes raises signal 15 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_15",
+      "how": "run_modes raises signal 15 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:44 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_15",
+      "how": "run_modes raises signal 15 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 15"
+      ],
+      "returncode": 143,
+      "stdout": "run_modes: raising signal 15\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_15",
+      "how": "run_modes raises signal 15 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_16",
+      "how": "run_modes raises signal 16 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_16",
+      "how": "run_modes raises signal 16 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_16",
+      "how": "run_modes raises signal 16 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 16"
+      ],
+      "returncode": 144,
+      "stdout": "run_modes: raising signal 16\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_16",
+      "how": "run_modes raises signal 16 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_17",
+      "how": "run_modes raises signal 17 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_17",
+      "how": "run_modes raises signal 17 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_17",
+      "how": "run_modes raises signal 17 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 17"
+      ],
+      "returncode": 145,
+      "stdout": "run_modes: raising signal 17\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_17",
+      "how": "run_modes raises signal 17 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_18",
+      "how": "run_modes raises signal 18 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_18",
+      "how": "run_modes raises signal 18 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_18",
+      "how": "run_modes raises signal 18 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 18"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 18\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_18",
+      "how": "run_modes raises signal 18 in itself, which does not end it",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_19",
+      "how": "run_modes raises signal 19 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_19",
+      "how": "run_modes raises signal 19 in itself, which does not end it",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_19",
+      "how": "run_modes raises signal 19 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 19"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 19\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_19",
+      "how": "run_modes raises signal 19 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_20",
+      "how": "run_modes raises signal 20 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_20",
+      "how": "run_modes raises signal 20 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_20",
+      "how": "run_modes raises signal 20 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 20"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 20\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_20",
+      "how": "run_modes raises signal 20 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_21",
+      "how": "run_modes raises signal 21 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_21",
+      "how": "run_modes raises signal 21 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_21",
+      "how": "run_modes raises signal 21 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 21"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 21\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_21",
+      "how": "run_modes raises signal 21 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_22",
+      "how": "run_modes raises signal 22 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_22",
+      "how": "run_modes raises signal 22 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_22",
+      "how": "run_modes raises signal 22 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 22"
+      ],
+      "returncode": 150,
+      "stdout": "run_modes: raising signal 22\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_22",
+      "how": "run_modes raises signal 22 in itself, which ends the program",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_23",
+      "how": "run_modes raises signal 23 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_23",
+      "how": "run_modes raises signal 23 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:45 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_23",
+      "how": "run_modes raises signal 23 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 23"
+      ],
+      "returncode": 137,
+      "stdout": "run_modes: raising signal 23\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_23",
+      "how": "run_modes raises signal 23 in itself, which does not end it",
+      "duration_s": 5.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_24",
+      "how": "run_modes raises signal 24 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_24",
+      "how": "run_modes raises signal 24 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_24",
+      "how": "run_modes raises signal 24 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 24"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 24\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_24",
+      "how": "run_modes raises signal 24 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_25",
+      "how": "run_modes raises signal 25 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_25",
+      "how": "run_modes raises signal 25 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_25",
+      "how": "run_modes raises signal 25 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 25"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 25\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_25",
+      "how": "run_modes raises signal 25 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_26",
+      "how": "run_modes raises signal 26 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_26",
+      "how": "run_modes raises signal 26 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_26",
+      "how": "run_modes raises signal 26 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 26"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 26\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_26",
+      "how": "run_modes raises signal 26 in itself, which does not end it",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_27",
+      "how": "run_modes raises signal 27 in itself, which does not end it",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_27",
+      "how": "run_modes raises signal 27 in itself, which does not end it",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_27",
+      "how": "run_modes raises signal 27 in itself, which does not end it",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 27"
+      ],
+      "returncode": 0,
+      "stdout": "run_modes: raising signal 27\nrun_modes: still running after the signal\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_27",
+      "how": "run_modes raises signal 27 in itself, which does not end it",
+      "duration_s": 0.9
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_28",
+      "how": "run_modes raises signal 28 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_28",
+      "how": "run_modes raises signal 28 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_28",
+      "how": "run_modes raises signal 28 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 28"
+      ],
+      "returncode": 156,
+      "stdout": "run_modes: raising signal 28\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_28",
+      "how": "run_modes raises signal 28 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_29",
+      "how": "run_modes raises signal 29 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_29",
+      "how": "run_modes raises signal 29 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_29",
+      "how": "run_modes raises signal 29 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 29"
+      ],
+      "returncode": 157,
+      "stdout": "run_modes: raising signal 29\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_29",
+      "how": "run_modes raises signal 29 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_30",
+      "how": "run_modes raises signal 30 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_30",
+      "how": "run_modes raises signal 30 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:46 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_30",
+      "how": "run_modes raises signal 30 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 30"
+      ],
+      "returncode": 158,
+      "stdout": "run_modes: raising signal 30\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_30",
+      "how": "run_modes raises signal 30 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_31",
+      "how": "run_modes raises signal 31 in itself, which ends the program",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/run_modes && chmod 755 /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_31",
+      "how": "run_modes raises signal 31 in itself, which ends the program",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/run_modes"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 14752 2026-12-04 14:47 /tmp/run_modes\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_31",
+      "how": "run_modes raises signal 31 in itself, which ends the program",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "timeout -s KILL 5 /tmp/run_modes signal 31"
+      ],
+      "returncode": 159,
+      "stdout": "run_modes: raising signal 31\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "signal_31",
+      "how": "run_modes raises signal 31 in itself, which ends the program",
+      "duration_s": 0.9
+    }
+  ]
+}

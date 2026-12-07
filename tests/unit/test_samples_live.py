@@ -135,6 +135,17 @@ def test_an_idle_server_is_receive_blocked_and_a_waiting_client_is_reply_blocked
     assert any(e.startswith("REPLY:") for e in waiting["explain"])
 
 
+def test_a_program_ended_by_a_signal_gets_its_exit_status_explained_and_a_status_no_signal_makes_does_not(built, clean_target):
+    workspace, _ = built
+    binary = "run_modes/nto/x86_64/o/run_modes"
+    crashed = asyncio.run(tool(workspace)(binary=binary, args=["signal", "11"], timeout_s=5))
+    assert crashed["exit_code"] == 139 and crashed["stdout"] == "run_modes: raising signal 11"
+    assert crashed["hints"][0]["cause"].startswith("Exit 139 = 128 + 11: ended by signal 11 (SIGSEGV)")
+    ignored = asyncio.run(tool(workspace)(binary=binary, args=["signal", "18"], timeout_s=5))
+    assert ignored["exit_code"] == 0 and "hints" not in ignored    # SIGCHLD is ignored: the program carries on
+    assert direct("/tmp/run_modes signal 6").returncode == 134    # the status a shell on the target itself reports
+
+
 def test_the_object_file_the_compiler_leaves_beside_a_program_is_refused_and_the_program_is_suggested(built):
     workspace, _ = built
     out = asyncio.run(run.make(ToolContext(CommandRunner(), workspace=workspace))(binary="run_modes/nto/x86_64/o/run_modes.o"))

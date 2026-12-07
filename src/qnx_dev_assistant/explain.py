@@ -48,3 +48,43 @@ def explain(area: str, text: str, limit: int = MAX_HINTS) -> list[dict[str, str]
             if len(hints) == limit:
                 break
     return hints
+
+
+# ---- exit statuses ---------------------------------------------------------------------------------------------
+# A shell reports a program ended by signal N as exit status 128 + N. The table is data
+# (explanations/exit_codes.json) and each entry cites the captured scenario in which run_modes raised that signal.
+SIGNAL_BASE = 128
+LAST_SIGNAL = 31  # 128 + 31 = 159: the signals QNX numbers 1 to 31; later numbers (SIGDOOM, real-time) are not explained
+
+
+@dataclass(frozen=True)
+class ExitExplanation:
+    id: str
+    signals: tuple[int, ...]
+    cause: str   # for the "not a signal" entry, {code} and {signal} are filled in
+    next_step: str
+    evidence: dict[str, Any]
+
+
+@lru_cache(maxsize=None)
+def load_exit_codes() -> tuple[tuple[ExitExplanation, ...], ExitExplanation]:
+    """The explanations of statuses that signals produce, and the one for statuses 129 to 159 that no signal produces."""
+    path = resources.files("qnx_dev_assistant") / "explanations" / "exit_codes.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    ending = tuple(ExitExplanation(e["id"], (e["signal"],), e["cause"], e["next"], e["evidence"]) for e in data["ending"])
+    o = data["not_a_signal"]
+    return ending, ExitExplanation(o["id"], tuple(o["signals"]), o["cause"], o["next"], o["evidence"])
+
+
+def explain_exit(code: int) -> dict[str, str] | None:
+    """What an exit status from 129 to 159 means, as one hint (a signal ended the program), or None for any other status."""
+    signal = code - SIGNAL_BASE
+    if not 1 <= signal <= LAST_SIGNAL:
+        return None
+    ending, other = load_exit_codes()
+    for entry in ending:
+        if entry.signals == (signal,):
+            return {"cause": entry.cause, "next": entry.next_step}
+    if signal in other.signals:
+        return {"cause": other.cause.format(code=code, signal=signal), "next": other.next_step.format(code=code)}
+    return None

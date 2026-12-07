@@ -249,6 +249,16 @@ RUN_SCENARIOS: dict[str, RunScenario] = {
         "a program whose loader path is changed to one the target does not have, standing in for a program built for another system",
         "bin/wrong_loader", ("ok",), 5, variant="wrong_loader"),
 }
+# The signals that end a program by default, as the target numbers them (found by raising each of 1 to 31; the others
+# are ignored, or stop the program). The exit status the shell reports is 128 plus the signal's number.
+ENDING_SIGNALS = (*range(1, 18), 22, 28, 29, 30, 31)
+OTHER_SIGNALS = (18, 19, 20, 21, 23, 24, 25, 26, 27)  # ignored by default (exit 0), except 23, which stops the program
+SIGNAL_SCENARIOS: dict[str, RunScenario] = {
+    f"signal_{number}": RunScenario(
+        f"run_modes raises signal {number} in itself, which {'ends the program' if number in ENDING_SIGNALS else 'does not end it'}",
+        _MODES, ("signal", str(number)), 5)
+    for number in sorted((*ENDING_SIGNALS, *OTHER_SIGNALS))
+}
 _SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader", "log_writer")
 
 
@@ -260,17 +270,20 @@ async def _clean_target(runner: Runner, alias: str) -> None:
     await runner.run(ssh_argv(alias, f"rm -f {files}"), env=ssh_environment(), cwd=tempfile.gettempdir(), timeout=20)
 
 
-async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200) -> dict[str, Any]:
+async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
+                      scenarios: dict[str, RunScenario] | None = None) -> dict[str, Any]:
     """Run qnx_run once per scenario on the real target and record what the target says.
 
-    ``samples`` is the folder holding the three built sample projects. The programs are copied to the
+    ``samples`` is the folder holding the built sample projects. The programs are copied to the
     target's /tmp and removed again afterwards. Raw output is scrubbed and verified before it is returned.
+    ``scenarios`` defaults to RUN_SCENARIOS (the other set is SIGNAL_SCENARIOS).
     """
     from ..context import ToolContext
     from ..tools.core import run
 
+    chosen = RUN_SCENARIOS if scenarios is None else scenarios
     root = Path(samples).resolve()
-    missing = [s.binary for s in RUN_SCENARIOS.values() if s.variant != "wrong_loader" and not (root / s.binary).is_file()]
+    missing = [s.binary for s in chosen.values() if s.variant != "wrong_loader" and not (root / s.binary).is_file()]
     if missing:
         raise ValueError(f"build the sample projects first (qnx_build); missing {sorted(set(missing))[0]} and possibly more under {root}")
     alias = target_alias()
@@ -283,7 +296,7 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200)
         meta["target_os"] = "QNX"
     await _clean_target(runner, alias)
     try:
-        for name, scenario in RUN_SCENARIOS.items():
+        for name, scenario in chosen.items():
             for binary, args, seconds, background in scenario.setup:
                 await run.make(ToolContext(runner, workspace=root))(binary=binary, args=list(args), timeout_s=seconds, background=background)
             rec = RecordingRunner(runner)

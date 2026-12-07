@@ -1,8 +1,9 @@
-%C - run a sample program that exits, fails or hangs (QNX Developer Assistant sample)
+%C - run a sample program that exits, fails, hangs or raises a signal (QNX Developer Assistant sample)
 
-Syntax: run_modes ok|fail|hang|silent_hang
+Syntax: run_modes ok|fail|hang|silent_hang|signal N
 
   ok           print two lines and exit 0
   fail         print to stderr and exit 3
   hang         print a line, then wait until stopped; stdout is line-buffered
   silent_hang  as hang, but stdout is block-buffered, so the line is lost when the program is killed
+  signal N     raise signal N (1 to 31) in itself; when it ends the program the exit status is 128 + N

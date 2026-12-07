@@ -19,7 +19,7 @@ from typing import Annotated, Any, Awaitable, Callable
 from pydantic import Field
 
 from ...context import ToolContext
-from ...explain import explain
+from ...explain import explain, explain_exit
 from ...qnx.output import sanitize
 from ...qnx.runner import RunnerError, RunResult
 from ...qnx.ssh import TemplateError, ssh_run_retrying
@@ -122,9 +122,13 @@ def _output(entry: dict[str, Any], stdout: str, stderr: str) -> None:
             entry[key], _ = sanitize(text.rstrip(), MAX_OUTPUT_CHARS)
 
 
-def _hints(entry: dict[str, Any], text: str) -> None:
-    """Plain-language advice for messages the target prints that newcomers cannot read (explanations/run.json)."""
-    if found := explain("run", text):
+def _hints(entry: dict[str, Any], text: str, code: int | None = None) -> None:
+    """Plain-language advice for what ended the program: first its exit status, when a signal produced it
+    (explanations/exit_codes.json), then the messages the target prints that newcomers cannot read (explanations/run.json)."""
+    found = explain("run", text)
+    if code is not None and (by_signal := explain_exit(code)):
+        found.insert(0, by_signal)
+    if found:
         entry["hints"] = found
 
 
@@ -147,7 +151,7 @@ async def _foreground(ctx: ToolContext, name: str, args: list[str], seconds: int
     if stopped and not result.stdout.strip():
         entry["hint"] = BUFFER_HINT
     if result.returncode != 0:
-        _hints(entry, result.stderr + "\n" + result.stdout)
+        _hints(entry, result.stderr + "\n" + result.stdout, None if stopped else result.returncode)  # a program stopped at its limit says so already
     return entry
 
 
@@ -175,8 +179,8 @@ async def _background(ctx: ToolContext, name: str, args: list[str], seconds: int
         entry.update(status="failed", problem="the program is no longer running and left no exit status")
     if output.strip():
         entry["output"], _ = sanitize(output, MAX_OUTPUT_CHARS)
-        if entry["status"] == "failed":
-            _hints(entry, output)
+    if entry["status"] == "failed":
+        _hints(entry, output, entry.get("exit_code"))
     return entry
 
 
@@ -241,7 +245,9 @@ SPEC = ToolSpec(
     qnx_tooling=("ssh", "timeout", "slay", "tail"),
     success_metric=(
         "The size on the target equals the local size. Exit code and output match a direct ssh run on three programs "
-        "(success, non-zero exit, hang), and a program that hangs is killed by the target within its limit."
+        "(success, non-zero exit, hang), and a program that hangs is killed by the target within its limit. A program ended "
+        "by a signal comes back with the signal named and what to look at next, for every exit status from 129 to 159, each "
+        "checked against the status the target gave when that signal was raised."
     ),
     example_output=(
         '{"program": "run_modes", "bytes": 10192, "exit_code": 137, "seconds": 3.7, "status": "failed", "timed_out": true, '
