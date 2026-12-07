@@ -19,6 +19,7 @@ from typing import Mapping
 from .runner import Runner, RunResult
 
 DEFAULT_ALIAS = "qnx-qemu"
+DEFAULT_ALIAS_AARCH64 = "qnx-qemu-aarch64"   # only what fixtures and the doctor call it; the setting has no default
 _ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 SSH_OPTIONS = ("-o", "BatchMode=yes", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=10")
 
@@ -48,12 +49,39 @@ class TemplateError(ValueError):
     pass
 
 
+ARCHITECTURES = ("x86_64", "aarch64le")
+AARCH64_VAR = "QNX_TARGET_ALIAS_AARCH64"
+
+
 def target_alias(environ: Mapping[str, str] | None = None) -> str:
-    """The one configured target alias (``QNX_TARGET_ALIAS``, default ``qnx-qemu``)."""
+    """The configured x86_64 target alias (``QNX_TARGET_ALIAS``, default ``qnx-qemu``)."""
     alias = (environ if environ is not None else os.environ).get("QNX_TARGET_ALIAS", DEFAULT_ALIAS)
     if not _ALIAS.match(alias):
         raise TemplateError("QNX_TARGET_ALIAS must be a plain ssh host alias (letters, digits, '.', '_', '-')")
     return alias
+
+
+def aarch64_alias(environ: Mapping[str, str] | None = None) -> str | None:
+    """The aarch64le target alias (``QNX_TARGET_ALIAS_AARCH64``), or None when the user has not set one up.
+
+    It is optional and has no default: without it every tool behaves as with a single x86_64 target."""
+    env = environ if environ is not None else os.environ
+    alias = (env.get(AARCH64_VAR) or "").strip()
+    if not alias:
+        return None
+    if not _ALIAS.match(alias):
+        raise TemplateError(f"{AARCH64_VAR} must be a plain ssh host alias (letters, digits, '.', '_', '-')")
+    if alias == target_alias(env):
+        raise TemplateError(f"{AARCH64_VAR} must name a different alias from QNX_TARGET_ALIAS: they are two targets")
+    return alias
+
+
+def target_aliases(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The configured targets by architecture: always x86_64, and aarch64le when set up. The agent never names one."""
+    aliases = {"x86_64": target_alias(environ)}
+    if extra := aarch64_alias(environ):
+        aliases["aarch64le"] = extra
+    return aliases
 
 
 @dataclass(frozen=True)

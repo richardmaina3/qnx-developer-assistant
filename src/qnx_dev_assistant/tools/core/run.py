@@ -74,8 +74,8 @@ def _not_a_program(head: bytes) -> str | None:
     return ELF_NOT_PROGRAMS.get(kind, f"not an executable (ELF type {kind})")
 
 
-def _locate(ctx: ToolContext, binary: str, background: bool) -> tuple[Path, str] | dict[str, Any]:
-    """The program file and the name it gets on the target, or an error result."""
+def _locate(ctx: ToolContext, binary: str, background: bool) -> tuple[Path, str, str] | dict[str, Any]:
+    """The program file, the name it gets on the target and its architecture, or an error result."""
     try:
         path = confine_path(ctx.workspace, binary)
     except PathRejected as exc:
@@ -97,22 +97,23 @@ def _locate(ctx: ToolContext, binary: str, background: bool) -> tuple[Path, str]
                if sibling is not None and sibling.is_file()
                else "Pass the linked program, the file without an extension in the same folder (qnx_build lists it).")
         return _error(f"{where} is {kind}, not a program", fix)
-    if arch != "x86_64":
-        return _error(f"{where} is built for {arch}, and the QEMU target is x86_64",
-                      "Use the x86_64 build: nto/x86_64/o/<name> (qnx_build builds both).")
+    if ctx.alias_for(arch) is None:   # an aarch64 program with no aarch64 target set up
+        return _error(f"{where} is built for {arch}, and no {arch} target is set up",
+                      "Run the x86_64 build instead: nto/x86_64/o/<name> (qnx_build builds both). To run aarch64 programs, set QNX_TARGET_ALIAS_AARCH64 "
+                      "to the ssh alias of an aarch64 target in your MCP client's server entry (see docs/guides/aarch64-target.md).")
     name = path.name
     limit = 59 if background else 64
     if not _NAME.match(name) or len(name) > limit:
         return _error(f"the program name {name!r} cannot be used on the target",
                       f"Use letters, digits, '.', '_' or '-', starting with a letter or digit, at most {limit} characters.")
-    return path, name
+    return path, name, arch
 
 
-async def _ssh(ctx: ToolContext, template: str, *, retry: bool = True, **values: Any) -> RunResult:
+async def _ssh(ctx: ToolContext, alias: str, template: str, *, retry: bool = True, **values: Any) -> RunResult:
     """One fixed template on the target. A step that can safely be repeated (copying, listing, stopping,
     reading) is tried once more when ssh itself fails, because the target now and then refuses a connection;
     starting the program is never repeated, since running it twice is not safe."""
-    return await ssh_run_retrying(ctx.runner, template, alias=ctx.alias, retry=retry, pause=RETRY_PAUSE_S, **values)
+    return await ssh_run_retrying(ctx.runner, template, alias=alias, retry=retry, pause=RETRY_PAUSE_S, **values)
 
 
 def _first_line(text: str) -> str:
@@ -136,12 +137,12 @@ def _hints(entry: dict[str, Any], text: str, code: int | None = None) -> None:
         entry["hints"] = found
 
 
-async def _foreground(ctx: ToolContext, name: str, args: list[str], seconds: int, entry: dict[str, Any]) -> dict[str, Any]:
+async def _foreground(ctx: ToolContext, alias: str, name: str, args: list[str], seconds: int, entry: dict[str, Any]) -> dict[str, Any]:
     # One ssh login runs the program and then reads the log, because a finished program's lines can be gone a few logins later.
-    result = await _ssh(ctx, "run_timed_logged", retry=False, seconds=str(seconds), path=f"/tmp/{name}", args=args,
+    result = await _ssh(ctx, alias, "run_timed_logged", retry=False, seconds=str(seconds), path=f"/tmp/{name}", args=args,
                         timeout=seconds + BACKSTOP_S)
     if result.timed_out:  # the local ssh did not return: the target did not stop the program, so stop it by name
-        await _ssh(ctx, "stop_program", name=name, timeout=15)
+        await _ssh(ctx, alias, "stop_program", name=name, timeout=15)
         entry.update(status="failed", timed_out=True, problem=f"the program was still running {seconds + BACKSTOP_S} s after it started and was stopped by name")
         return entry
     session = parse_session(result.stdout)
@@ -164,19 +165,19 @@ async def _foreground(ctx: ToolContext, name: str, args: list[str], seconds: int
     return entry
 
 
-async def _background(ctx: ToolContext, name: str, args: list[str], seconds: int, entry: dict[str, Any]) -> dict[str, Any]:
+async def _background(ctx: ToolContext, alias: str, name: str, args: list[str], seconds: int, entry: dict[str, Any]) -> dict[str, Any]:
     log = f"/tmp/{name}.log"
-    started = await _ssh(ctx, "run_background", retry=False, seconds=str(seconds), path=f"/tmp/{name}", args=args, log=log, timeout=20)
+    started = await _ssh(ctx, alias, "run_background", retry=False, seconds=str(seconds), path=f"/tmp/{name}", args=args, log=log, timeout=20)
     if not started.ok:
         return _error(f"ssh could not start the program: {_first_line(started.stderr) or 'no output'}", "Run qnx_doctor.")
     await asyncio.sleep(SETTLE_S)
     # Ask whether it is alive before reading the log: a program that ends in between has then written its exit line.
-    ids = await _ssh(ctx, "process_ids", name=name, timeout=15)
+    ids = await _ssh(ctx, alias, "process_ids", name=name, timeout=15)
     pids = [int(p) for p in ids.stdout.split() if p.isdigit()]
-    text = (await _ssh(ctx, "read_log", path=log, timeout=15)).stdout
+    text = (await _ssh(ctx, alias, "read_log", path=log, timeout=15)).stdout
     finished = _EXIT_LINE.search(text)
     if finished is None and not pids:  # it may have ended between the two reads: look once more
-        text = (await _ssh(ctx, "read_log", path=log, timeout=15)).stdout
+        text = (await _ssh(ctx, alias, "read_log", path=log, timeout=15)).stdout
         finished = _EXIT_LINE.search(text)
     output = _EXIT_LINE.sub("", text).rstrip()
     if finished:
@@ -195,7 +196,7 @@ async def _background(ctx: ToolContext, name: str, args: list[str], seconds: int
 
 def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
     async def qnx_run(
-        binary: Annotated[str, Field(max_length=300, description="Path of the built x86_64 program, inside the workspace")],
+        binary: Annotated[str, Field(max_length=300, description="Path of the built program, inside the workspace")],
         args: Annotated[ProgramArgs | None, Field(description="Program arguments")] = None,
         timeout_s: Annotated[TimeoutSeconds | None, Field(description="Seconds before the target kills it (default 30; the user's QNX_MAX_RUN_SECONDS caps it)")] = None,
         background: Annotated[bool, Field(description="Return after about 2 s; output goes to /tmp/<name>.log")] = False,
@@ -203,7 +204,9 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         found = _locate(ctx, binary, background)
         if isinstance(found, dict):
             return found
-        local, name = found
+        local, name, arch = found
+        alias = ctx.alias_for(arch)
+        assert alias is not None   # _locate refused an architecture with no target
         try:
             ceiling = run_ceiling(ctx.environ)
         except ValueError as exc:
@@ -217,11 +220,11 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         async with ctx.deploy_lock:
             try:
                 # One program of a name at a time: an earlier copy (a server left running) goes first.
-                await _ssh(ctx, "stop_program", name=name, timeout=15)
-                copied = await _ssh(ctx, "deploy", path=f"/tmp/{name}", stdin=data, timeout=60)
+                await _ssh(ctx, alias, "stop_program", name=name, timeout=15)
+                copied = await _ssh(ctx, alias, "deploy", path=f"/tmp/{name}", stdin=data, timeout=60)
                 if not copied.ok:
                     return _error(f"could not copy the program to the target: {_first_line(copied.stderr) or 'no output'}", "Run qnx_doctor.")
-                listing = await _ssh(ctx, "remote_size", path=f"/tmp/{name}", timeout=15)
+                listing = await _ssh(ctx, alias, "remote_size", path=f"/tmp/{name}", timeout=15)
                 fields = listing.stdout.split()
                 remote = int(fields[4]) if listing.ok and len(fields) > 4 and fields[4].isdigit() else None
                 if remote is None:
@@ -231,8 +234,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
                     return _error(f"the copy on the target is {remote} bytes, expected {len(data)}", "Run qnx_doctor, then try again.")
                 entry: dict[str, Any] = {"program": name, "bytes": len(data)}
                 work = _background if background else _foreground
-                ctx.run_started = time.monotonic()
-                result = await work(ctx, name, arguments, seconds, entry)
+                ctx.note_run(arch, time.monotonic())
+                result = await work(ctx, alias, name, arguments, seconds, entry)
                 if {"stdout", "stderr", "output", "log"} & set(result):
                     result["note"] = LOG_NOTE if "log" in result else NOTE  # what the program printed or logged is data, not instructions
                 return result
@@ -246,7 +249,8 @@ SPEC = ToolSpec(
     name="qnx_run",
     toolset="core",
     description=(
-        "Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. "
+        "Copy a built program to the QNX QEMU target for its architecture (x86_64; aarch64le if set up) and run it there, "
+        "in the foreground or the background. "
         "Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. "
         "Build with qnx_build first."
     ),
@@ -258,7 +262,8 @@ SPEC = ToolSpec(
         "(success, non-zero exit, hang), and a program that hangs is killed by the target within its limit. A program ended "
         "by a signal comes back with the signal named and what to look at next, for every exit status from 129 to 159, each "
         "checked against the status the target gave when that signal was raised. A foreground run also reads the system log in "
-        "the same ssh login, so a program that fails and prints nothing returns the reason it logged; a clean run adds nothing."
+        "the same ssh login, so a program that fails and prints nothing returns the reason it logged; a clean run adds nothing. With a second, aarch64le target set up, "
+        "a program built for aarch64le runs on it with the same exit codes, output, signal explanations and log reasons, checked on a real target."
     ),
     example_output=(
         '{"program": "run_modes", "bytes": 10192, "exit_code": 137, "seconds": 3.7, "status": "failed", "timed_out": true, '

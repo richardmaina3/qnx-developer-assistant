@@ -148,6 +148,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         for project, files in projects.items():
             edit = [f"{project}/{path}" for path in files if path.endswith((".cpp", ".use"))]
             entry: dict[str, Any] = {"project": project, "edit": edit, "binary": f"{project}/nto/x86_64/o/{project}"}
+            if ctx.has_aarch64:   # the user has an aarch64 target: say where that build is (it is always built)
+                entry["binary_aarch64"] = f"{project}/nto/aarch64/o-le/{project}"
             if build:
                 ok, shown = _built(await qnx_build.make(ctx)(project=project))
                 entry["built"] = ok
@@ -160,6 +162,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         elif build:
             result["built_for"] = "x86_64 and aarch64le"
         result["next"] = [step.format(p=first, n=name) for step in chosen.next_steps]
+        if ctx.has_aarch64:
+            result["next"].append("to run on the aarch64 target, pass binary_aarch64 to qnx_run instead")
         result["teaches"] = chosen.teaches.format(p=first, n=name)
         return result
 

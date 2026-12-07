@@ -63,7 +63,7 @@ def call(scenario, runner=None, ran=None, **params):
     ctx = ToolContext(runner, environ={})
     ran = (scenario in RAN) if ran is None else ran
     if ran:
-        ctx.run_started = 0.0
+        ctx.note_run("x86_64", 0.0)
     seconds = elapsed_of(scenario) if (ran and scenario in RAN) else 0.0
     with mock.patch.object(logs, "CLOCK", lambda: seconds):
         return asyncio.run(logs.make(ctx)(**params))
@@ -161,7 +161,7 @@ def test_the_process_id_a_background_run_reported_finds_exactly_that_programs_li
 def test_a_second_call_with_the_cursor_returns_only_the_records_after_it():
     runner = ReplayRunner({"calls": scenario_calls("poll")})
     ctx = ToolContext(runner, environ={})
-    ctx.run_started = 0.0
+    ctx.note_run("x86_64", 0.0)
     with mock.patch.object(logs, "CLOCK", lambda: elapsed_of("poll")):
         first = asyncio.run(logs.make(ctx)())
         second = asyncio.run(logs.make(ctx)(since=first["cursor"]))
@@ -230,7 +230,7 @@ def test_nothing_is_explained_for_the_programs_own_lines_and_the_result_is_marke
 def test_the_default_view_runs_the_clock_command_then_the_window_command_and_nothing_else():
     runner = ReplayRunner({"calls": scenario_calls("ran_fail")})
     ctx = ToolContext(runner, environ={})
-    ctx.run_started = 0.0
+    ctx.note_run("x86_64", 0.0)
     with mock.patch.object(logs, "CLOCK", lambda: elapsed_of("ran_fail")):
         asyncio.run(logs.make(ctx)())
     assert [a[-1].split(" ")[0] for a in runner.seen] == ["date", "slog2info"]

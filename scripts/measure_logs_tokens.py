@@ -72,7 +72,8 @@ async def main(model: str) -> int:
             arguments = {"pid": int(re.search(r'\."?(\d+)"', next(c for c in calls if "grep -F" in c["argv"][-1])["argv"][-1]).group(1))}
         ctx = ToolContext(ReplayRunner({"calls": calls}), environ={})
         if scenario in RAN:
-            ctx.run_started, logs.CLOCK = 0.0, lambda seconds=elapsed_seconds(calls): seconds
+            ctx.note_run("x86_64", 0.0)
+            logs.CLOCK = lambda seconds=elapsed_seconds(calls): seconds
         result = await compact(logs.make(ctx))(**arguments)
         raw_tokens, result_tokens = count(raw), count(result)
         print(f"{label:44} {raw_tokens:>16} {result_tokens:>7} {raw_tokens / result_tokens:>11.1f}x   {fixture['meta'].get('sdp_version', '')}")

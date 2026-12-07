@@ -23,24 +23,20 @@
             }
           ],
           "default": null,
-          "description": "One architecture; default: every one the project has",
-          "title": "Arch"
+          "description": "One architecture; default: every one the project has"
         },
         "clean": {
           "default": false,
           "description": "Run make clean first",
-          "title": "Clean",
           "type": "boolean"
         },
         "project": {
           "default": ".",
           "description": "Folder with the project Makefile, inside the workspace",
           "maxLength": 300,
-          "title": "Project",
           "type": "string"
         }
       },
-      "title": "qnx_buildArguments",
       "type": "object"
     },
     "name": "qnx_build"
@@ -55,7 +51,6 @@
     "description": "Check the QNX setup (SDP install and version, ssh key and alias, target reachable, target /data healthy) and say what to fix. Run it first, and whenever a QNX tool fails. Reads only; prints fix commands, never changes anything.",
     "inputSchema": {
       "properties": {},
-      "title": "qnx_doctorArguments",
       "type": "object"
     },
     "name": "qnx_doctor"
@@ -67,9 +62,25 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Read the QNX target's system log (slogger2). Default: warnings and errors written since your last qnx_run, plus what new programs logged below that. program= or pid= gives one program's lines; since= takes an earlier cursor. A crash leaves no line.",
+    "description": "Read the target's system log (slogger2). Default: warnings and errors since your last qnx_run, and what new programs logged below that. program= or pid= gives one program's lines; since= continues a cursor. A crash leaves no line.",
     "inputSchema": {
       "properties": {
+        "arch": {
+          "anyOf": [
+            {
+              "enum": [
+                "x86_64",
+                "aarch64le"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Target; default the last run's"
+        },
         "pid": {
           "anyOf": [
             {
@@ -82,8 +93,7 @@
             }
           ],
           "default": null,
-          "description": "Lines of this process id",
-          "title": "Pid"
+          "description": "Process id"
         },
         "program": {
           "anyOf": [
@@ -96,8 +106,7 @@
             }
           ],
           "default": null,
-          "description": "Lines of programs with this in the name",
-          "title": "Program"
+          "description": "Name contains this"
         },
         "severity": {
           "anyOf": [
@@ -116,8 +125,7 @@
             }
           ],
           "default": null,
-          "description": "Least serious level (default warning)",
-          "title": "Severity"
+          "description": "Least serious, default warning"
         },
         "since": {
           "anyOf": [
@@ -130,11 +138,9 @@
             }
           ],
           "default": null,
-          "description": "Cursor from an earlier call",
-          "title": "Since"
+          "description": "Cursor from a call"
         }
       },
-      "title": "qnx_logsArguments",
       "type": "object"
     },
     "name": "qnx_logs"
@@ -152,13 +158,11 @@
         "build": {
           "default": true,
           "description": "Build it for both architectures after writing it",
-          "title": "Build",
           "type": "boolean"
         },
         "name": {
           "description": "Project name: lowercase letters, digits, underscores; at most 24",
           "pattern": "^[a-z][a-z0-9_]{0,23}$",
-          "title": "Name",
           "type": "string"
         },
         "template": {
@@ -168,7 +172,6 @@
             "message_passing",
             "resource_manager"
           ],
-          "title": "Template",
           "type": "string"
         }
       },
@@ -176,7 +179,6 @@
         "template",
         "name"
       ],
-      "title": "qnx_new_projectArguments",
       "type": "object"
     },
     "name": "qnx_new_project"
@@ -191,6 +193,22 @@
     "description": "List what is running on the QNX target (pidin): program, thread, priority and state, and which process a waiting thread (SEND, REPLY) is waiting on. By default it shows programs started with qnx_run and the threads waiting on them; use name or state to look at the rest. Each state shown is explained.",
     "inputSchema": {
       "properties": {
+        "arch": {
+          "anyOf": [
+            {
+              "enum": [
+                "x86_64",
+                "aarch64le"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Target (default: the last run's)"
+        },
         "name": {
           "anyOf": [
             {
@@ -202,8 +220,7 @@
             }
           ],
           "default": null,
-          "description": "Only programs whose name contains this",
-          "title": "Name"
+          "description": "Only programs whose name contains this"
         },
         "state": {
           "anyOf": [
@@ -216,11 +233,9 @@
             }
           ],
           "default": null,
-          "description": "Only threads in this state, e.g. REPLY",
-          "title": "State"
+          "description": "Only threads in this state, e.g. REPLY"
         }
       },
-      "title": "qnx_processesArguments",
       "type": "object"
     },
     "name": "qnx_processes"
@@ -232,7 +247,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.",
+    "description": "Copy a built program to the QNX QEMU target for its architecture (x86_64; aarch64le if set up) and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.",
     "inputSchema": {
       "properties": {
         "args": {
@@ -251,19 +266,16 @@
             }
           ],
           "default": null,
-          "description": "Program arguments",
-          "title": "Args"
+          "description": "Program arguments"
         },
         "background": {
           "default": false,
           "description": "Return after about 2 s; output goes to /tmp/<name>.log",
-          "title": "Background",
           "type": "boolean"
         },
         "binary": {
-          "description": "Path of the built x86_64 program, inside the workspace",
+          "description": "Path of the built program, inside the workspace",
           "maxLength": 300,
-          "title": "Binary",
           "type": "string"
         },
         "timeout_s": {
@@ -278,14 +290,12 @@
             }
           ],
           "default": null,
-          "description": "Seconds before the target kills it (default 30; the user's QNX_MAX_RUN_SECONDS caps it)",
-          "title": "Timeout S"
+          "description": "Seconds before the target kills it (default 30; the user's QNX_MAX_RUN_SECONDS caps it)"
         }
       },
       "required": [
         "binary"
       ],
-      "title": "qnx_runArguments",
       "type": "object"
     },
     "name": "qnx_run"

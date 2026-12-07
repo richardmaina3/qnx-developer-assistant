@@ -9,7 +9,7 @@ from typing import Mapping
 
 from .qnx.runner import Runner
 from .qnx.sdp_env import capture_sdp_env, sdp_root
-from .qnx.ssh import target_alias
+from .qnx.ssh import target_alias, target_aliases
 
 
 class ToolContext:
@@ -29,7 +29,8 @@ class ToolContext:
         self.valid = dict(valid or {})
         self._sdp_env = sdp_env
         self._deploy_lock: asyncio.Lock | None = None
-        self.run_started: float | None = None  # time.monotonic() when qnx_run last started a program: where qnx_logs' window begins
+        self.runs: dict[str, float] = {}       # architecture -> time.monotonic() when qnx_run last started a program there: where qnx_logs' window begins
+        self.last_arch: str | None = None      # the architecture of the last program qnx_run started: what the other tools look at by default
 
     @property
     def deploy_lock(self) -> asyncio.Lock:
@@ -40,7 +41,33 @@ class ToolContext:
 
     @property
     def alias(self) -> str:
+        """The x86_64 target (the one every user has)."""
         return target_alias(self.environ)
+
+    def alias_for(self, arch: str) -> str | None:
+        """The ssh alias of the target for an architecture, or None when that target is not set up."""
+        return target_aliases(self.environ).get(arch)
+
+    @property
+    def has_aarch64(self) -> bool:
+        return "aarch64le" in target_aliases(self.environ)
+
+    def note_run(self, arch: str, when: float) -> None:
+        """Remember that qnx_run started a program on this architecture's target (when = time.monotonic())."""
+        self.runs[arch] = when
+        self.last_arch = arch
+
+    def target_for(self, arch: str | None) -> tuple[str, str] | str:
+        """(architecture, alias) of the target a tool should look at, or a message when it cannot.
+
+        An architecture the caller names must be set up. Without one: the architecture of the last program run,
+        else x86_64."""
+        wanted = arch or self.last_arch or "x86_64"
+        alias = self.alias_for(wanted)
+        if alias is None:
+            return (f"no {wanted} target is set up: set QNX_TARGET_ALIAS_AARCH64 to its ssh alias in your MCP client's server entry "
+                    "(see docs/guides/aarch64-target.md)")
+        return wanted, alias
 
     async def sdp_env(self) -> dict[str, str]:
         """The captured SDP environment, loaded once and reused."""

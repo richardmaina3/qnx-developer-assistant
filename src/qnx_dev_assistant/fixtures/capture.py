@@ -9,23 +9,33 @@ import json
 import os
 import shutil
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Sequence
 from unittest import mock
 
 from ..qnx.replay import RecordingRunner
 from ..qnx.runner import Runner
-from ..qnx.ssh import TEMPLATES, ssh_argv, ssh_environment, ssh_run, target_alias, target_os_version
+from ..qnx.ssh import (
+    DEFAULT_ALIAS, DEFAULT_ALIAS_AARCH64, TEMPLATES, ssh_argv, ssh_environment, ssh_run, target_alias, target_aliases, target_os_version,
+)
 from .scrub import scrub_fixture
 
 DEFAULT_TEMPLATES = ("echo_ok", "uname", "pidin", "pidin_info", "slog2info", "df", "mount")
 
 
+def _alias_for(arch: str) -> tuple[str, str]:
+    """The configured alias for an architecture and the name fixtures give it (the setting for aarch64 must be set)."""
+    aliases = target_aliases()
+    if arch not in aliases:
+        raise ValueError("set QNX_TARGET_ALIAS_AARCH64 to the ssh alias of your aarch64 target to capture from it")
+    return aliases[arch], DEFAULT_ALIAS_AARCH64 if arch == "aarch64le" else DEFAULT_ALIAS
+
+
 async def capture_target(runner: Runner, templates: Sequence[str] = DEFAULT_TEMPLATES, alias: str | None = None,
-                         max_lines: int = 200) -> dict[str, Any]:
+                         max_lines: int = 200, arch: str = "x86_64") -> dict[str, Any]:
     """Run fixed ssh templates on the target and return a scrubbed, verified fixture."""
-    alias = alias or target_alias()
+    alias, shown_as = (alias, DEFAULT_ALIAS) if alias else _alias_for(arch)
     for name in templates:
         spec = TEMPLATES.get(name)
         if spec is None or spec.slots:
@@ -39,7 +49,7 @@ async def capture_target(runner: Runner, templates: Sequence[str] = DEFAULT_TEMP
             if version := target_os_version(call["stdout"]):
                 rec.meta["sdp_version"] = version
                 rec.meta["target_os"] = "QNX"
-    return scrub_fixture({"meta": rec.meta, "calls": rec.calls}, alias=alias, max_lines=max_lines)
+    return scrub_fixture({"meta": rec.meta, "calls": rec.calls}, alias=alias, max_lines=max_lines, normalised=shown_as)
 
 
 # Failures that can be induced on the host without touching the target. Each entry is
@@ -264,6 +274,19 @@ SIGNAL_SCENARIOS: dict[str, RunScenario] = {
         _MODES, ("signal", str(number)), 5)
     for number in sorted((*ENDING_SIGNALS, *OTHER_SIGNALS))
 }
+
+def _aarch64(path: str) -> str:
+    return path.replace("nto/x86_64/o/", "nto/aarch64/o-le/")
+
+
+# What is recorded on the aarch64 target: the outcomes that matter for the tools (exit codes, a hang, a crash, a program that
+# logs its reason, a signal, a server and a client). The same programs, built for aarch64le.
+AARCH64_SCENARIOS: dict[str, RunScenario] = {
+    name: replace(scenario, binary=_aarch64(scenario.binary), setup=tuple((_aarch64(b), a, t, bg) for b, a, t, bg in scenario.setup))
+    for name, scenario in {**RUN_SCENARIOS, "signal_11": SIGNAL_SCENARIOS["signal_11"], "signal_6": SIGNAL_SCENARIOS["signal_6"]}.items()
+    if name in ("ok", "fail", "usage_error", "hang", "client_with_server", "client_without_server", "log_ok", "log_fail", "log_crash",
+                "signal_11", "signal_6")
+}
 _SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader", "log_writer")
 
 
@@ -276,7 +299,7 @@ async def _clean_target(runner: Runner, alias: str) -> None:
 
 
 async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
-                      scenarios: dict[str, RunScenario] | None = None) -> dict[str, Any]:
+                      scenarios: dict[str, RunScenario] | None = None, arch: str = "x86_64") -> dict[str, Any]:
     """Run qnx_run once per scenario on the real target and record what the target says.
 
     ``samples`` is the folder holding the built sample projects. The programs are copied to the
@@ -286,12 +309,12 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
     from ..context import ToolContext
     from ..tools.core import run
 
-    chosen = RUN_SCENARIOS if scenarios is None else scenarios
+    chosen = (RUN_SCENARIOS if arch == "x86_64" else AARCH64_SCENARIOS) if scenarios is None else scenarios
+    alias, shown_as = _alias_for(arch)
     root = Path(samples).resolve()
     missing = [s.binary for s in chosen.values() if s.variant != "wrong_loader" and not (root / s.binary).is_file()]
     if missing:
         raise ValueError(f"build the sample projects first (qnx_build); missing {sorted(set(missing))[0]} and possibly more under {root}")
-    alias = target_alias()
     meta: dict[str, Any] = {"tool": "capture_fixture", "captured": datetime.date.today().isoformat(),
                             "note": "qnx_run run on the real target with the sample programs; see each call's scenario and how"}
     calls: list[dict[str, Any]] = []
@@ -314,14 +337,14 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
                     patched.write_bytes(program.replace(_LOADER, b"/lib/ld-linux.so.2".ljust(len(_LOADER), b"\0")))
                     workspace = Path(tmp)
                 elif scenario.variant == "object_file":  # past the pre-flight check, so the target itself is asked
-                    stack.enter_context(mock.patch.object(run, "_locate", lambda ctx, b, background: (root / b, Path(b).name)))
+                    stack.enter_context(mock.patch.object(run, "_locate", lambda ctx, b, background: (root / b, Path(b).name, "x86_64")))
                 await run.make(ToolContext(rec, workspace=workspace))(
                     binary=scenario.binary, args=list(scenario.args), timeout_s=scenario.timeout_s, background=scenario.background)
             calls.extend({**call, "scenario": name, "how": scenario.how} for call in rec.calls)
             await _clean_target(runner, alias)
     finally:
         await _clean_target(runner, alias)
-    return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines)
+    return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines, normalised=shown_as)
 
 
 @dataclass(frozen=True)
@@ -462,7 +485,7 @@ async def capture_logs(runner: Runner, samples: str | Path, max_lines: int = 500
                     if kind == "run":
                         last = await run.make(run_ctx)(binary="bin/log_writer", args=value["args"], timeout_s=value["seconds"],
                                                       background=value["background"])
-                        log_ctx.run_started = run_ctx.run_started
+                        log_ctx.runs, log_ctx.last_arch = run_ctx.runs, run_ctx.last_arch
                     elif kind == "logs":
                         last = await logs.make(log_ctx)(**value)
                     elif kind == "logs_since_last":

@@ -21,7 +21,7 @@ from ...qnx.ssh import TemplateError, ssh_run, target_os_version
 from ...spec import SafetyClass, ToolSpec
 
 NOTE = "Commands are proposed, not run; each needs the user's approval. 'you' steps must be run in the user's own terminal."
-ALIAS_BLOCK = "Host {alias}\n    HostName 127.0.0.1\n    Port 2222\n    User root\n    MACs hmac-sha2-256\n    IdentityFile <path to your private key>\n    IdentitiesOnly yes"
+ALIAS_BLOCK = "Host {alias}\n    HostName 127.0.0.1\n    Port {port}\n    User root\n    MACs hmac-sha2-256\n    IdentityFile <path to your private key>\n    IdentitiesOnly yes"
 _WINDOWS = os.name == "nt"
 
 # ssh messages seen in captured real output, in the order they are tried.
@@ -99,7 +99,13 @@ async def _check_sdp(ctx: ToolContext, info: dict[str, str]) -> dict[str, Any] |
     return None
 
 
-def _ssh_steps(cause: str, alias: str) -> list[dict[str, str]]:
+AARCH64_GUIDE = "docs/guides/aarch64-target.md"
+AARCH64_PORT = 2223
+
+
+def _ssh_steps(cause: str, alias: str, arch: str = "x86_64") -> list[dict[str, str]]:
+    """What to do about an ssh failure, for the x86_64 target or (arch aarch64le) the optional second one."""
+    port = AARCH64_PORT if arch == "aarch64le" else 2222
     if cause == "mac":
         return [_you(f"Add the line `MACs hmac-sha2-256` to the `Host {alias}` block in your SSH config (~/.ssh/config), then run the doctor again",
                      "Without it Windows OpenSSH and the QNX 8.0 sshd fail with \"Corrupted MAC on input\".")]
@@ -116,9 +122,14 @@ def _ssh_steps(cause: str, alias: str) -> list[dict[str, str]]:
         ]
     if cause == "alias":
         return [
-            _you(f"Add this block to your SSH config (~/.ssh/config), or set QNX_TARGET_ALIAS (in your MCP client's server entry) to an alias that exists:\n{ALIAS_BLOCK.format(alias=alias)}"),
+            _you(f"Add this block to your SSH config (~/.ssh/config), or set {'QNX_TARGET_ALIAS_AARCH64' if arch == 'aarch64le' else 'QNX_TARGET_ALIAS'} (in your MCP client's server entry) to an alias that exists:\n{ALIAS_BLOCK.format(alias=alias, port=port)}"),
         ]
     if cause == "down":
+        if arch == "aarch64le":
+            return [
+                _you(f"Start the aarch64 target as {AARCH64_GUIDE} describes; wait until it has booted (about a minute), then run the doctor again."),
+                _you(f"If it is running, check HostName and Port in the `Host {alias}` block (the usual port is {AARCH64_PORT})"),
+            ]
         start = "mkqnximage-wrapper.bat --run" if _WINDOWS else "mkqnximage --run"
         return [
             _you(start, "Run it in the target's folder; wait until the target has booted, then run the doctor again."),
@@ -135,7 +146,7 @@ _SSH_PROBLEM = {
 }
 
 
-def _ssh_failure(ctx: ToolContext, result: Any) -> dict[str, Any]:
+def _ssh_failure(ctx: ToolContext, result: Any, alias: str | None = None, arch: str = "x86_64") -> dict[str, Any]:
     lines = [ln for ln in (result.stderr + "\n" + result.stdout).splitlines() if ln.strip() and not ln.startswith("Warning: Permanently added")]
     said, _ = sanitize("\n".join(lines).strip(), 300)
     if result.timed_out:
@@ -144,7 +155,8 @@ def _ssh_failure(ctx: ToolContext, result: Any) -> dict[str, Any]:
     else:
         cause = next((name for name, pattern in _SSH_CAUSES if pattern.search(said)), "unknown")
         problem = _SSH_PROBLEM.get(cause) or f"ssh to the target failed: {said or 'no output'}"
-    return _problem("target", problem, _ssh_steps(cause, ctx.alias), cause, ssh_said=said or None)
+    check = "target" if arch == "x86_64" else "target_aarch64"
+    return _problem(check, problem if arch == "x86_64" else f"aarch64 target: {problem}", _ssh_steps(cause, alias or ctx.alias, arch), cause, ssh_said=said or None)
 
 
 async def _check_target(ctx: ToolContext, info: dict[str, str]) -> dict[str, Any] | None:
@@ -155,6 +167,28 @@ async def _check_target(ctx: ToolContext, info: dict[str, str]) -> dict[str, Any
     if result.ok and result.stdout.strip() == "ok":
         return None
     return _ssh_failure(ctx, result)
+
+
+async def _check_aarch64(ctx: ToolContext, info: dict[str, str]) -> dict[str, Any] | None:
+    """The optional second target: reachable, and really an aarch64le system (an alias that points at the x86_64 one is the likely mistake)."""
+    alias = ctx.alias_for("aarch64le")
+    assert alias is not None   # the check applies only when the second alias is set
+    try:
+        result = await ssh_run(ctx.runner, "echo_ok", alias=alias, timeout=20, log_level="INFO")
+        if not (result.ok and result.stdout.strip() == "ok"):
+            return _ssh_failure(ctx, result, alias, "aarch64le")
+        said = await ssh_run(ctx.runner, "uname", alias=alias, timeout=20)
+    except (TemplateError, RunnerError) as exc:
+        return _problem("target_aarch64", f"aarch64 target: {exc}", [], "ssh_unavailable")
+    words = said.stdout.split()
+    if not said.ok or not words or words[-1] != "aarch64le":
+        found = words[-1] if words else "nothing"
+        return _problem("target_aarch64", f"the alias {alias} answers, but it is not an aarch64le target (uname ends with {found})", [
+            _you(f"Point the `Host {alias}` block at the aarch64 target (HostName 127.0.0.1, Port {AARCH64_PORT}), or correct QNX_TARGET_ALIAS_AARCH64 in your MCP client's server entry"),
+        ], "wrong_architecture")
+    version = target_os_version(said.stdout)
+    info["target_aarch64"] = f"QNX {version} aarch64le" if version else "aarch64le"
+    return None
 
 
 async def _check_versions(ctx: ToolContext, info: dict[str, str]) -> dict[str, Any] | None:
@@ -192,6 +226,7 @@ _CHECKS: tuple[tuple[str, Check, bool], ...] = (
     ("target", _check_target, False),
     ("version", _check_versions, True),  # needs a reachable target
     ("data", _check_data, True),
+    ("target_aarch64", _check_aarch64, False),  # only when the user has set up an aarch64 target
 )
 
 
@@ -203,6 +238,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         for name, check, needs_target in _CHECKS:
             if needs_target and "target" not in passed:
                 continue
+            if name == "target_aarch64" and not ctx.has_aarch64:
+                continue   # a user with one target never hears about the other
             found = await check(ctx, info)
             (problems.append(found) if found else passed.append(name))
         return {

@@ -4,6 +4,8 @@
     python scripts/capture_fixture.py my-tool --templates uname pidin
     python scripts/capture_fixture.py build-scenarios --build <path to a QNX project>
     python scripts/capture_fixture.py run-scenarios --run target/samples
+    python scripts/capture_fixture.py run-scenarios-aarch64 --run target/samples --arch aarch64le   # needs QNX_TARGET_ALIAS_AARCH64
+    python scripts/capture_fixture.py target-basic-aarch64 --arch aarch64le
     python scripts/capture_fixture.py signals --signals target/samples
     python scripts/capture_fixture.py processes-scenarios --processes target/samples
     python scripts/capture_fixture.py logs-scenarios --logs target/samples
@@ -35,6 +37,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("name", help="fixture name, written to tests/fixtures/<name>.json")
     parser.add_argument("--templates", nargs="+", default=list(DEFAULT_TEMPLATES), help="ssh templates to run")
+    parser.add_argument("--arch", choices=("x86_64", "aarch64le"), default="x86_64",
+                        help="the target to capture from: x86_64 (QNX_TARGET_ALIAS) or aarch64le (QNX_TARGET_ALIAS_AARCH64 must be set); "
+                             "applies to the default capture and to --run, which then uses the aarch64 scenarios and the programs built "
+                             "for aarch64le")
     parser.add_argument("--max-lines", type=int, default=200, help="keep at most this many lines per stream")
     parser.add_argument("--failures", action="store_true",
                         help="instead record the ssh failures that can be induced on the host (wrong MAC, no key, "
@@ -67,13 +73,13 @@ def main() -> int:
         elif args.signals:
             fixture = asyncio.run(capture_run(CommandRunner(), args.signals, max_lines=args.max_lines, scenarios=SIGNAL_SCENARIOS))
         elif args.run:
-            fixture = asyncio.run(capture_run(CommandRunner(), args.run, max_lines=args.max_lines))
+            fixture = asyncio.run(capture_run(CommandRunner(), args.run, max_lines=args.max_lines, arch=args.arch))
         elif args.build:
             fixture = asyncio.run(capture_build(CommandRunner(), args.build, max_lines=args.max_lines))
         elif args.failures:
             fixture = asyncio.run(capture_failures(CommandRunner(), max_lines=args.max_lines))
         else:
-            fixture = asyncio.run(capture_target(CommandRunner(), args.templates, max_lines=args.max_lines))
+            fixture = asyncio.run(capture_target(CommandRunner(), args.templates, max_lines=args.max_lines, arch=args.arch))
     except (ScrubError, ValueError) as exc:
         print(f"not written: {exc}", file=sys.stderr)
         return 1

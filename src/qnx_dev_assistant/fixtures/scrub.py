@@ -109,12 +109,13 @@ def head_tail(text: str, max_lines: int) -> tuple[str, bool]:
     return "\n".join([*lines[:half], f"[... {omitted} lines omitted ...]", *lines[-half:]]) + "\n", True
 
 
-def scrub_fixture(fixture: Mapping[str, Any], alias: str = DEFAULT_ALIAS, max_lines: int = 200) -> dict[str, Any]:
-    """Return a committable copy: truncated, scrubbed, alias normalised, then verified clean."""
+def scrub_fixture(fixture: Mapping[str, Any], alias: str = DEFAULT_ALIAS, max_lines: int = 200,
+                  normalised: str = DEFAULT_ALIAS) -> dict[str, Any]:
+    """Return a committable copy: truncated, scrubbed, alias normalised (to ``normalised``), then verified clean."""
     truncated = False
     calls = []
     for call in fixture["calls"]:
-        argv = [DEFAULT_ALIAS if a == alias else scrub_text(a) for a in call["argv"]]
+        argv = [normalised if a == alias else scrub_text(a) for a in call["argv"]]
         stdout, t1 = head_tail(call.get("stdout", ""), max_lines)
         stderr, t2 = head_tail(call.get("stderr", ""), max_lines)
         truncated = truncated or t1 or t2

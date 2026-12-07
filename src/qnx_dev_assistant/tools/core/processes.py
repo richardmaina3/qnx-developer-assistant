@@ -21,6 +21,7 @@ from ...qnx.pidin import Thread, parse_table
 from ...qnx.runner import RunnerError
 from ...qnx.ssh import TemplateError, ssh_run_retrying
 from ...spec import SafetyClass, ToolSpec
+from ...validation import Arch
 
 MAX_THREADS = 30           # threads returned in one call; the rest are counted
 MAX_NAME_CHARS = 40
@@ -77,9 +78,14 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
     async def qnx_processes(
         name: Annotated[ProgramName | None, Field(description="Only programs whose name contains this")] = None,
         state: Annotated[StateName | None, Field(description="Only threads in this state, e.g. REPLY")] = None,
+        arch: Annotated[Arch | None, Field(description="Target (default: the last run's)")] = None,
     ) -> dict[str, Any]:
+        target = ctx.target_for(arch)
+        if isinstance(target, str):
+            return _error(target, "Name an architecture that is set up, or omit arch.")
+        target_arch, alias = target
         try:
-            listing = await ssh_run_retrying(ctx.runner, "pidin_table", alias=ctx.alias, pause=RETRY_PAUSE_S, timeout=20)
+            listing = await ssh_run_retrying(ctx.runner, "pidin_table", alias=alias, pause=RETRY_PAUSE_S, timeout=20)
         except (RunnerError, TemplateError) as exc:
             return _error(str(exc), "Run qnx_doctor.")
         threads = [t for t in parse_table(listing.stdout) if t.name != THIS_QUERY]
@@ -98,6 +104,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
             processes[-1]["threads"].append(_thread(thread, names))
 
         result: dict[str, Any] = {"status": "ok", "processes": processes}
+        if ctx.has_aarch64:
+            result["arch"] = target_arch   # two targets are set up: say which one answered
         hidden_threads = len(threads) - len(shown)
         hidden_processes = len({t.pid for t in threads}) - len(processes)
         if hidden_threads:

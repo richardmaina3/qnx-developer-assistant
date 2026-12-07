@@ -32,6 +32,7 @@ from ...qnx.slog2 import (
 )
 from ...qnx.ssh import TemplateError, ssh_run_retrying
 from ...spec import SafetyClass, ToolSpec
+from ...validation import Arch
 
 CLOCK = time.monotonic      # how long ago qnx_run started the program is measured with this; tests replace it
 TAIL_LINES = 500            # the most lines the program and pid commands hand back (their templates say `tail -n 500`)
@@ -129,15 +130,18 @@ def summary(window: Any, existing_pids: set[int], limit: int) -> dict[str, Any] 
 
 
 def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
-    async def run_template(template: str, **values: Any) -> Any:
-        return await ssh_run_retrying(ctx.runner, template, alias=ctx.alias, pause=RETRY_PAUSE_S, timeout=30, **values)
+    def bind(alias: str) -> Callable[..., Awaitable[Any]]:
+        """The fixed commands, run on one target (each call picks its own, so two calls at once cannot mix them up)."""
+        async def run_template(template: str, **values: Any) -> Any:
+            return await ssh_run_retrying(ctx.runner, template, alias=alias, pause=RETRY_PAUSE_S, timeout=30, **values)
+        return run_template
 
     def failed(listing: Any, what: str) -> dict[str, Any]:
         first = listing.stderr.strip().splitlines()[0] if listing.stderr.strip() else "no output"
         return _error(f"could not read {what} from the target: {_shown(first)}", "Run qnx_doctor.")
 
-    async def one_program(program: str | None, pid: int | None, severity: str | None, cursor: tuple[str, int] | None,
-                          since: str | None) -> dict[str, Any]:
+    async def one_program(run_template: Callable[..., Awaitable[Any]], program: str | None, pid: int | None, severity: str | None,
+                          cursor: tuple[str, int] | None, since: str | None) -> dict[str, Any]:
         """Every line of one program or process id, at every severity unless one is asked for."""
         if pid:
             listing = await run_template("slog2info_pid", pid=str(pid))
@@ -162,7 +166,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         _present(result, records)
         return result
 
-    async def window_view(severity: str | None, cursor: tuple[str, int] | None, since: str | None) -> dict[str, Any]:
+    async def window_view(run_template: Callable[..., Awaitable[Any]], started: float | None, severity: str | None,
+                          cursor: tuple[str, int] | None, since: str | None) -> dict[str, Any]:
         """The warnings and errors since the last qnx_run (or since a cursor), and what new programs logged below that."""
         now, old_pids = None, set()
         if cursor:
@@ -172,8 +177,8 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
             now, _ = parse_clock_and_processes(clock.stdout) if clock.ok else (None, set())
             if now is None:
                 return failed(clock, "the clock")
-            if ctx.run_started is not None:
-                back, label = CLOCK() - ctx.run_started + MARGIN_S, "since the last qnx_run"
+            if started is not None:
+                back, label = CLOCK() - started + MARGIN_S, "since the last qnx_run"
             else:
                 back, label = RECENT_S, "in the last 5 minutes (no qnx_run yet)"
             start = window_start(now, back)
@@ -209,10 +214,11 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
         return result
 
     async def qnx_logs(
-        program: Annotated[ProgramName | None, Field(description="Lines of programs with this in the name")] = None,
-        pid: Annotated[int | None, Field(ge=1, le=4294967295, description="Lines of this process id")] = None,
-        severity: Annotated[Level | None, Field(description="Least serious level (default warning)")] = None,
-        since: Annotated[Cursor | None, Field(description="Cursor from an earlier call")] = None,
+        program: Annotated[ProgramName | None, Field(description="Name contains this")] = None,
+        pid: Annotated[int | None, Field(ge=1, le=4294967295, description="Process id")] = None,
+        severity: Annotated[Level | None, Field(description="Least serious, default warning")] = None,
+        since: Annotated[Cursor | None, Field(description="Cursor from a call")] = None,
+        arch: Annotated[Arch | None, Field(description="Target; default the last run's")] = None,
     ) -> dict[str, Any]:
         if program and pid:
             return _error("program and pid were both given", "Use one of them.")
@@ -220,12 +226,20 @@ def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
             return _error(f"at {severity} level the whole system's log is mostly noise (about ten USB lines a second)",
                           "Name a program (program=) or a process id (pid=) to see all of its lines, or ask for warning or error.")
         cursor = parse_cursor(since) if since else None
+        target = ctx.target_for(arch)
+        if isinstance(target, str):
+            return _error(target, "Name an architecture that is set up, or omit arch.")
+        chosen, alias = target
         try:
             if program or pid:
-                return await one_program(program, pid, severity, cursor, since)
-            return await window_view(severity, cursor, since)
+                result = await one_program(bind(alias), program, pid, severity, cursor, since)
+            else:
+                result = await window_view(bind(alias), ctx.runs.get(chosen), severity, cursor, since)
         except (RunnerError, TemplateError) as exc:
             return _error(str(exc), "Run qnx_doctor.")
+        if ctx.has_aarch64 and result.get("status") == "ok":
+            result["arch"] = chosen   # two targets are set up: say which one answered
+        return result
 
     return qnx_logs
 
@@ -234,9 +248,8 @@ SPEC = ToolSpec(
     name="qnx_logs",
     toolset="core",
     description=(
-        "Read the QNX target's system log (slogger2). Default: warnings and errors written since your last qnx_run, plus what "
-        "new programs logged below that. program= or pid= gives one program's lines; since= takes an earlier cursor. A crash "
-        "leaves no line."
+        "Read the target's system log (slogger2). Default: warnings and errors since your last qnx_run, and what new programs "
+        "logged below that. program= or pid= gives one program's lines; since= continues a cursor. A crash leaves no line."
     ),
     safety=SafetyClass.OBSERVE,
     factory=make,

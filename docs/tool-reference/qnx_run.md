@@ -1,6 +1,6 @@
 # qnx_run
 
-Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.
+Copy a built program to the QNX QEMU target for its architecture (x86_64; aarch64le if set up) and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.
 
 - **Toolset:** `core`
 - **Safety class:** deploy (read-only: False, destructive: False)
@@ -9,13 +9,13 @@ Copy a built x86_64 program to the QNX QEMU target and run it there, in the fore
 ## Parameters
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `binary` | string | yes | Path of the built x86_64 program, inside the workspace |
+| `binary` | string | yes | Path of the built program, inside the workspace |
 | `args` | array | no | Program arguments |
 | `timeout_s` | integer | no | Seconds before the target kills it (default 30; the user's QNX_MAX_RUN_SECONDS caps it) |
 | `background` | boolean | no | Return after about 2 s; output goes to /tmp/<name>.log |
 
 ## Success metric
-The size on the target equals the local size. Exit code and output match a direct ssh run on three programs (success, non-zero exit, hang), and a program that hangs is killed by the target within its limit. A program ended by a signal comes back with the signal named and what to look at next, for every exit status from 129 to 159, each checked against the status the target gave when that signal was raised. A foreground run also reads the system log in the same ssh login, so a program that fails and prints nothing returns the reason it logged; a clean run adds nothing.
+The size on the target equals the local size. Exit code and output match a direct ssh run on three programs (success, non-zero exit, hang), and a program that hangs is killed by the target within its limit. A program ended by a signal comes back with the signal named and what to look at next, for every exit status from 129 to 159, each checked against the status the target gave when that signal was raised. A foreground run also reads the system log in the same ssh login, so a program that fails and prints nothing returns the reason it logged; a clean run adds nothing. With a second, aarch64le target set up, a program built for aarch64le runs on it with the same exit codes, output, signal explanations and log reasons, checked on a real target.
 
 ## Example output
 ```json

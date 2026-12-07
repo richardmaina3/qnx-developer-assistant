@@ -485,8 +485,8 @@ def test_a_run_notes_when_the_program_started_for_qnx_logs_and_a_refused_run_doe
     chosen = RUN_SCENARIOS["ok"]
     place(tmp_path, chosen.binary, remote_size("ok"))
     ctx = ToolContext(ReplayRunner({"calls": scenario_calls("ok")}), environ={}, workspace=tmp_path)
-    assert ctx.run_started is None
+    assert ctx.runs == {} and ctx.last_arch is None
     refused = asyncio.run(run.make(ctx)(binary="no/such/program"))
-    assert refused["status"] == "error" and ctx.run_started is None
+    assert refused["status"] == "error" and ctx.runs == {}
     asyncio.run(run.make(ctx)(binary=chosen.binary, args=list(chosen.args), timeout_s=chosen.timeout_s))
-    assert ctx.run_started is not None
+    assert list(ctx.runs) == ["x86_64"] and ctx.last_arch == "x86_64"

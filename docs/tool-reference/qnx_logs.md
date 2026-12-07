@@ -1,6 +1,6 @@
 # qnx_logs
 
-Read the QNX target's system log (slogger2). Default: warnings and errors written since your last qnx_run, plus what new programs logged below that. program= or pid= gives one program's lines; since= takes an earlier cursor. A crash leaves no line.
+Read the target's system log (slogger2). Default: warnings and errors since your last qnx_run, and what new programs logged below that. program= or pid= gives one program's lines; since= continues a cursor. A crash leaves no line.
 
 - **Toolset:** `core`
 - **Safety class:** observe (read-only: True, destructive: False)
@@ -9,10 +9,11 @@ Read the QNX target's system log (slogger2). Default: warnings and errors writte
 ## Parameters
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `program` | string | no | Lines of programs with this in the name |
-| `pid` | integer | no | Lines of this process id |
-| `severity` | `error` or `warning` or `notice` or `info` or `debug` | no | Least serious level (default warning) |
-| `since` | string | no | Cursor from an earlier call |
+| `program` | string | no | Name contains this |
+| `pid` | integer | no | Process id |
+| `severity` | `error` or `warning` or `notice` or `info` or `debug` | no | Least serious, default warning |
+| `since` | string | no | Cursor from a call |
+| `arch` | `x86_64` or `aarch64le` | no | Target; default the last run's |
 
 ## Success metric
 After a sample program has run through qnx_run, the default view returns the error lines it wrote and not the USB noise or the boot-time lines; when it logged nothing serious it says so and names what the program did log; a program's lines are found by its process id; a second call with the returned cursor returns only the records written after it; and the result has at least 10 times fewer tokens than raw slog2info. Measured on logs captured from a real target, against only the first 500 lines of the raw listing (a real log is longer): 79 tokens for a clean system (348 times fewer), 85 after a program that worked (324), 210 after one that failed and said why only in the log (131), 302 for a running program by process id (90) and 304 for one noisy source (91). When nothing is found the result says that a program that has ended may already be gone. Reproduce with scripts/measure_logs_tokens.py.

@@ -36,6 +36,26 @@ def compact(tool: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[str]
     return wrapper
 
 
+def strip_titles(schema: Any) -> Any:
+    """A copy of a JSON schema without the ``title`` annotations the SDK generates from names ("title": "Arch").
+
+    They say nothing the property name does not, and cost about a tenth of a tool's definition. Only schema titles
+    are removed: a property that is itself called ``title`` stays, and validation does not use them."""
+    if isinstance(schema, list):
+        return [strip_titles(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    cleaned: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "title" and isinstance(value, str):
+            continue
+        if key in ("properties", "$defs", "definitions") and isinstance(value, dict):
+            cleaned[key] = {name: strip_titles(sub) for name, sub in value.items()}
+        else:
+            cleaned[key] = strip_titles(value)
+    return cleaned
+
+
 def build_server(
     environ: Mapping[str, str] | None = None,
     runner: Runner | None = None,
@@ -57,4 +77,8 @@ def build_server(
             # outputSchema to the tool list, both of which cost context tokens.
             structured_output=False,
         )
+        registered = getattr(server, "_tool_manager", None)
+        tool = registered.get_tool(spec.name) if registered is not None else None
+        if tool is not None:   # an SDK without this lookup keeps the schema it generated, titles and all
+            tool.parameters = strip_titles(tool.parameters)
     return server, registry
