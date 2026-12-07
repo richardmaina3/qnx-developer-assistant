@@ -27,7 +27,7 @@ def scenario_calls(name):
 
 def program_run(name):
     """The call in which the target ran the program: its exit status is the one the shell reported."""
-    return next(c for c in scenario_calls(name) if c["argv"][-1].startswith("timeout -s KILL"))
+    return next(c for c in scenario_calls(name) if "@@qda-run" in c["argv"][-1])
 
 
 def run_scenario(tmp_path, number):

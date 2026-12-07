@@ -78,6 +78,17 @@ class RemoteTemplate:
         return self.template.format(**safe)
 
 
+# The awk program that cuts the log to a window (braces doubled: it goes through str.format). It reads `slog2info -S -t`
+# and a start time in the log's own order in the variable s.
+WINDOW_AWK = (
+    'BEGIN{{split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",n," ");for(i=1;i<=12;i++)m[n[i]]=sprintf("%02d",i)}} '
+    '{{ts=m[$1]" "$2" "$3;sev="";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){{sev=$i;break}}if(sev=="")next;'
+    'bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);'
+    'if(ts<s){{if(bad)e++;next}}'
+    'if(bad){{if(++l<=1000)print "L "$0;else t=1}}else c[$4" "sev]++}} '
+    'END{{print "E "e+0;print "T "t+0;for(k in c)print "C "c[k]" "k}}'
+)
+
 TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     RemoteTemplate("echo_ok", "echo ok"),
     RemoteTemplate("uname", "uname -a"),
@@ -97,25 +108,25 @@ TEMPLATES: dict[str, RemoteTemplate] = {t.name: t for t in (
     # Everything since a time: awk prints the warnings and worse in the window ("L ..."; at most 1000, "T 1" when cut),
     # how many came before it ("E n"), and a count of the other lines in it per process and severity ("C n ..."), so the
     # caller can name the programs that logged without reading the noise.
-    RemoteTemplate(
-        "slog2info_window",
-        "slog2info -S -t | awk -v s={start} '"
-        'BEGIN{{split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",n," ");for(i=1;i<=12;i++)m[n[i]]=sprintf("%02d",i)}} '
-        '{{ts=m[$1]" "$2" "$3;sev="";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){{sev=$i;break}}if(sev=="")next;'
-        'bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);'
-        'if(ts<s){{if(bad)e++;next}}'
-        'if(bad){{if(++l<=1000)print "L "$0;else t=1}}else c[$4" "sev]++}} '
-        'END{{print "E "e+0;print "T "t+0;for(k in c)print "C "c[k]" "k}}' "'",
-        {"start": "stamp"},
-    ),
+    RemoteTemplate("slog2info_window", "slog2info -S -t | awk -v s={start} '" + WINDOW_AWK + "'", {"start": "stamp"}),
     RemoteTemplate("df", "df -h"),
     RemoteTemplate("mount", "mount"),
     RemoteTemplate("deploy", "cat > {path} && chmod 755 {path}", {"path": "target_file"}),
     RemoteTemplate("remote_size", "ls -l {path}", {"path": "target_file"}),
     # The target's own `timeout -s KILL` ends the program even if it ignores SIGTERM, and it is the only
-    # reliable limit: killing the local ssh leaves the program running on the target.
-    RemoteTemplate("run_timed", "timeout -s KILL {seconds} {path}{args}",
-                   {"seconds": "uint", "path": "target_file", "args": "args"}),
+    # reliable limit: killing the local ssh leaves the program running on the target. The run is one ssh login that
+    # also reads the log, because a finished program's log lines can be gone a few
+    # logins later. Before the program: the target's clock and the process ids that exist (so the caller can tell old
+    # services from new programs). After it: the log window since that clock, cut by the same awk as slog2info_window.
+    # The markers are printed by the shell around the program, so the program's own output sits between the first
+    # "@@qda-run" and the last "@@qda-log"; the exit status is the program's, passed on by `exit`.
+    RemoteTemplate(
+        "run_timed_logged",
+        "s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; "
+        "timeout -s KILL {seconds} {path}{args}; r=$?; printf '\\n@@qda-log\\n'; "
+        "slog2info -S -t 2>/dev/null | awk -v s=\"$s\" '" + WINDOW_AWK + "' 2>/dev/null; exit $r",
+        {"seconds": "uint", "path": "target_file", "args": "args"},
+    ),
     # Detached start: no stdin, output to a log file, and the exit status appended to it as "[exit N]".
     # The redirects are an `exec` inside the subshell: with the redirects written after the group, the
     # target's shell keeps the ssh session open until the program ends (measured, 2026-12-04).

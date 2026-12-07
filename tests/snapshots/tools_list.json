@@ -232,7 +232,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. Returns the exit code, output and run time; the target kills it at the time limit. Build with qnx_build first.",
+    "description": "Copy a built x86_64 program to the QNX QEMU target and run it there, in the foreground or the background. Returns the exit code, output, run time and any warnings it logged; the target kills it at the time limit. Build with qnx_build first.",
     "inputSchema": {
       "properties": {
         "args": {

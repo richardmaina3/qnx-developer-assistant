@@ -81,10 +81,11 @@ def _line(group: list[Record]) -> dict[str, Any]:
     return entry
 
 
-def _present(result: dict[str, Any], records: list[Record]) -> None:
-    """Add the lines (newest groups, merged), what was left out, the explanations and the data note to ``result``."""
+def _present(result: dict[str, Any], records: list[Record], limit: int | None = None) -> None:
+    """Add the lines (newest ``limit`` groups, LIMIT by default, merged), what was left out, the explanations and the
+    data note to ``result``."""
     groups = _groups(records)
-    shown = groups[-LIMIT:]
+    shown = groups[-(LIMIT if limit is None else limit):]
     result["lines"] = [_line(g) for g in shown]
     if len(groups) > len(shown):
         result["earlier"] = len(groups) - len(shown)
@@ -108,6 +109,23 @@ def _new_sources(window: Any, old_pids: set[int]) -> str | None:
     if not parts:
         return None
     return "; ".join(parts[:MAX_SOURCES]) + (f"; and {len(parts) - MAX_SOURCES} more" if len(parts) > MAX_SOURCES else "")
+
+
+def summary(window: Any, existing_pids: set[int], limit: int) -> dict[str, Any] | None:
+    """The part of a log window that goes next to a program's result (qnx_run reads it in the same ssh login):
+    the warnings and errors, merged, newest ``limit`` groups, with a count of what was left out, the explanations,
+    and what programs that began after ``existing_pids`` wrote below warning. None when nothing serious was logged,
+    so a clean run costs nothing extra. The caller carries the data note."""
+    if not window.serious:
+        return None
+    shown: dict[str, Any] = {}
+    _present(shown, window.serious, limit)
+    del shown["note"]
+    if sources := _new_sources(window, existing_pids):
+        shown["also_logged"] = sources
+    if window.cut:
+        shown["gap"] = "more than 1000 warnings or errors: use qnx_logs"
+    return shown
 
 
 def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:

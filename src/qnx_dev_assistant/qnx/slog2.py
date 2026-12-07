@@ -201,3 +201,33 @@ def parse_clock_and_processes(text: str, start: str | None = None) -> tuple[str 
             if (_MONTHS.index(match[1]) + 1, int(match[2]), int(match[3]), int(match[4])) < limit:
                 older.add(int(pid_text))
     return clock, older
+
+
+# ---- one ssh login that runs a program and reads the log afterwards (the run_timed_logged template) -------------------
+PIDS_MARK, RUN_MARK, LOG_MARK = "@@qda-pids\n", "@@qda-run\n", "\n@@qda-log\n"
+
+
+@dataclass
+class Session:
+    output: str            # what the program printed to stdout
+    pids: set[int]         # the processes that existed before it started
+    log: str | None        # the window command's output (see parse_window), or None when it did not arrive
+
+
+def parse_session(text: str) -> Session | None:
+    """Split the output of the run_timed_logged template, or None when it does not have the markers (an old target
+    answer, or output cut by the output cap before the first marker).
+
+    The shell prints the markers around the program, so the program's output is what lies after the first run marker
+    and before the last log marker: a program that prints a marker itself cannot move the end of its own output.
+    A cut that removes the log marker leaves the output and no log."""
+    if not text.startswith(PIDS_MARK):
+        return None
+    head, found, rest = text[len(PIDS_MARK):].partition(RUN_MARK)
+    if not found:
+        return None
+    pids = {int(line) for line in head.split() if line.isdigit()}
+    end = rest.rfind(LOG_MARK)
+    if end < 0:
+        return Session(rest, pids, None)
+    return Session(rest[:end], pids, rest[end + len(LOG_MARK):])

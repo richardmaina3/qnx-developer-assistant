@@ -7,6 +7,7 @@ set by the user), so they use a scripted runner and say so.
 
 import asyncio
 import json
+from dataclasses import replace
 import re
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from qnx_dev_assistant.qnx.runner import RunnerError, RunResult
 from qnx_dev_assistant.server.app import build_server
 from qnx_dev_assistant.tools.core import run
 
+NL = chr(10)
 FIXTURE = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "run-scenarios.json").read_text(encoding="utf-8"))
 
 
@@ -74,6 +76,9 @@ EXPECTED = {
     "client_without_server": {"status": "failed", "exit_code": 1},
     "background_quick_exit": {"status": "ok", "exit_code": 0},
     "background_hang": {"status": "failed", "exit_code": 137},
+    "log_ok": {"status": "ok", "exit_code": 0},
+    "log_fail": {"status": "failed", "exit_code": 1},
+    "log_crash": {"status": "failed", "exit_code": 139},
     "object_file": {"status": "failed", "exit_code": 126},
     "wrong_loader": {"status": "failed", "exit_code": 126},
 }
@@ -135,7 +140,7 @@ def test_a_hang_is_ended_by_the_target_and_keeps_its_line_buffered_output(tmp_pa
     out, runner = call_tool(tmp_path, "hang")
     assert out["timed_out"] and out["exit_code"] == 137
     assert out["stdout"] == "run_modes: waiting to be stopped" and "hint" not in out
-    assert any(argv[-1] == "timeout -s KILL 3 /tmp/run_modes hang" for argv in runner.seen)  # the limit runs on the target
+    assert any("timeout -s KILL 3 /tmp/run_modes hang;" in argv[-1] for argv in runner.seen)  # the limit runs on the target
 
 
 def test_a_silent_hang_loses_its_output_and_the_result_says_why(tmp_path):
@@ -191,6 +196,16 @@ class Scripted:
         return outcome
 
 
+def session(out, log="E 0"+NL+"T 0"+NL):
+    """What the run command prints around a program: the process ids before it, the program's output, the log window."""
+    return "@@qda-pids"+NL+"     pid"+NL+"       1"+NL+"@@qda-run"+NL+out+NL+"@@qda-log"+NL+log
+
+
+def ran(runner, text):
+    """Whether the program was started with this command (it is one step of the longer run command)."""
+    return any(text+";" in command for command in runner.seen)
+
+
 def target(size=2000, run_result=None):
     def handler(command):
         if command.startswith("slay -Q"):
@@ -199,8 +214,9 @@ def target(size=2000, run_result=None):
             return result()
         if command.startswith("ls -l"):
             return result(f"-rwxr-xr-x  1 root root {size} 2026-12-04 10:00 {command.split()[-1]}\n")
-        if command.startswith("timeout"):
-            return run_result or result("done\n", seconds=1.0)
+        if "@@qda-run" in command:
+            outcome = run_result or result("done"+NL, seconds=1.0)
+            return replace(outcome, stdout=session(outcome.stdout)) if outcome.stdout else outcome
         return result()
     return handler
 
@@ -214,9 +230,9 @@ def scripted_call(tmp_path, handler, environ=None, name="prog", size=2000, **par
 
 def test_the_default_time_is_30_seconds_and_the_users_limit_can_lower_it(tmp_path):
     out, runner = scripted_call(tmp_path, target())
-    assert out["status"] == "ok" and "timeout -s KILL 30 /tmp/prog" in runner.seen
+    assert out["status"] == "ok" and ran(runner, "timeout -s KILL 30 /tmp/prog")
     out, runner = scripted_call(tmp_path, target(), environ={"QNX_MAX_RUN_SECONDS": "10"})
-    assert "timeout -s KILL 10 /tmp/prog" in runner.seen
+    assert ran(runner, "timeout -s KILL 10 /tmp/prog")
 
 
 def test_a_time_above_the_users_limit_is_refused_and_names_the_setting(tmp_path):
@@ -228,7 +244,7 @@ def test_a_time_above_the_users_limit_is_refused_and_names_the_setting(tmp_path)
 
 def test_the_user_can_raise_the_limit_but_never_past_the_hard_maximum(tmp_path):
     out, runner = scripted_call(tmp_path, target(), environ={"QNX_MAX_RUN_SECONDS": "100"}, timeout_s=90)
-    assert out["status"] == "ok" and "timeout -s KILL 90 /tmp/prog" in runner.seen
+    assert out["status"] == "ok" and ran(runner, "timeout -s KILL 90 /tmp/prog")
     out, _ = scripted_call(tmp_path, target(), environ={"QNX_MAX_RUN_SECONDS": "120"}, timeout_s=121)
     assert out["status"] == "error"
     out, _ = scripted_call(tmp_path, target(), environ={"QNX_MAX_RUN_SECONDS": "300"})
@@ -238,7 +254,7 @@ def test_the_user_can_raise_the_limit_but_never_past_the_hard_maximum(tmp_path):
 def test_a_copy_of_the_wrong_size_is_refused(tmp_path):
     out, runner = scripted_call(tmp_path, target(size=1999))
     assert out["status"] == "error" and "1999" in out["problem"] and "2000" in out["problem"]
-    assert not any(c.startswith("timeout") for c in runner.seen)  # never run
+    assert not any("@@qda-run" in c for c in runner.seen)  # never run
 
 
 def test_an_unreadable_size_is_reported_as_that(tmp_path):
@@ -272,7 +288,7 @@ def test_two_refused_connections_end_in_an_error_that_points_to_the_doctor(tmp_p
 def test_starting_the_program_is_never_repeated(tmp_path):
     out, runner = scripted_call(tmp_path, target(run_result=result(err="ssh: Connection reset", rc=255)))
     assert out["status"] == "error" and "ssh could not run the program" in out["problem"]
-    assert sum(c.startswith("timeout") for c in runner.seen) == 1
+    assert sum("@@qda-run" in c for c in runner.seen) == 1
 
 
 def test_a_program_that_exits_255_after_printing_is_a_program_result_not_an_ssh_failure(tmp_path):
@@ -322,7 +338,7 @@ def test_a_background_program_that_is_gone_and_left_no_exit_line_says_so(tmp_pat
 
 def test_arguments_reach_the_target_quoted_and_in_order(tmp_path):
     _, runner = scripted_call(tmp_path, target(), args=["one", "two=2", "/tmp/x"], timeout_s=5)
-    assert "timeout -s KILL 5 /tmp/prog one two=2 /tmp/x" in runner.seen
+    assert ran(runner, "timeout -s KILL 5 /tmp/prog one two=2 /tmp/x")
 
 
 def test_long_output_is_cut_and_control_characters_are_removed(tmp_path):

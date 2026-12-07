@@ -146,6 +146,16 @@ def test_a_program_ended_by_a_signal_gets_its_exit_status_explained_and_a_status
     assert direct("/tmp/run_modes signal 6").returncode == 134    # the status a shell on the target itself reports
 
 
+def test_a_program_that_fails_silently_returns_its_reason_from_the_log_in_the_same_call(built, clean_target):
+    workspace, _ = built
+    out = asyncio.run(tool(workspace)(binary="log_writer/nto/x86_64/o/log_writer", args=["fail"], timeout_s=10))
+    assert out["exit_code"] == 1 and "stdout" not in out and "stderr" not in out
+    assert [(l["severity"], l["code"]) for l in out["log"]["lines"]] == [("error", 7), ("critical", 7)]
+    assert "cannot open /etc/log_writer.conf" in out["log"]["lines"][0]["msg"]
+    worked = asyncio.run(tool(workspace)(binary="log_writer/nto/x86_64/o/log_writer", args=["ok"], timeout_s=10))
+    assert worked["exit_code"] == 0 and "log" not in worked   # info lines only: nothing to report
+
+
 def test_the_object_file_the_compiler_leaves_beside_a_program_is_refused_and_the_program_is_suggested(built):
     workspace, _ = built
     out = asyncio.run(run.make(ToolContext(CommandRunner(), workspace=workspace))(binary="run_modes/nto/x86_64/o/run_modes.o"))

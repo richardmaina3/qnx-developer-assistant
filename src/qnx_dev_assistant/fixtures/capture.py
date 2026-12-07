@@ -228,6 +228,7 @@ _LOADER = b"/usr/lib/ldqnx-64.so.2"  # the program interpreter every dynamically
 _MODES = "run_modes/nto/x86_64/o/run_modes"
 _SERVER = "message_server/nto/x86_64/o/message_server"
 _CLIENT = "message_client/nto/x86_64/o/message_client"
+_LOGW = "log_writer/nto/x86_64/o/log_writer"
 RUN_SCENARIOS: dict[str, RunScenario] = {
     "ok": RunScenario("a program that prints two lines and exits 0", _MODES, ("ok",), 5),
     "fail": RunScenario("a program that prints to stderr and exits 3", _MODES, ("fail",), 5),
@@ -240,6 +241,10 @@ RUN_SCENARIOS: dict[str, RunScenario] = {
     "client_without_server": RunScenario("the client with no server running: it retries about 3 s, then exits 1", _CLIENT, (), 10),
     "background_quick_exit": RunScenario("a program started in the background that ends within the 2 s wait", _MODES, ("ok",), 10, background=True),
     "background_hang": RunScenario("a background program whose 1 s limit ends during the 2 s wait", _MODES, ("hang",), 1, background=True),
+    # Programs that write to the system log: the run reads the log in the same ssh login, so a failure's reason comes with it.
+    "log_ok": RunScenario("a program that logs three info lines and exits 0: nothing serious in the log, so no log in the result", _LOGW, ("ok",), 10),
+    "log_fail": RunScenario("a program that exits 1 and prints nothing, but logged an error and a critical line saying why", _LOGW, ("fail",), 10),
+    "log_crash": RunScenario("a program that logs one line, then dereferences a null pointer (exit 139): the crash leaves no line", _LOGW, ("crash",), 10),
     # What the target says to files that are not QNX programs. The tool refuses an object file before the target
     # sees it, so that scenario is sent past the check on purpose, to record the message the target gives.
     "object_file": RunScenario(

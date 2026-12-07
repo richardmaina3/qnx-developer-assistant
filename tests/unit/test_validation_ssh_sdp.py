@@ -91,8 +91,8 @@ def test_the_process_table_template_is_one_fixed_command_without_parameters():
 
 def test_the_run_templates_render_exactly_what_the_target_is_meant_to_get():
     t = ssh.TEMPLATES
-    assert t["run_timed"].render(seconds="30", path="/tmp/app", args=[]) == "timeout -s KILL 30 /tmp/app"
-    assert t["run_timed"].render(seconds="5", path="/tmp/app", args=["one", "k=v", "/tmp/x"]) == "timeout -s KILL 5 /tmp/app one k=v /tmp/x"
+    assert "timeout -s KILL 30 /tmp/app;" in t["run_timed_logged"].render(seconds="30", path="/tmp/app", args=[])
+    assert "timeout -s KILL 5 /tmp/app one k=v /tmp/x;" in t["run_timed_logged"].render(seconds="5", path="/tmp/app", args=["one", "k=v", "/tmp/x"])
     assert t["run_background"].render(seconds="30", path="/tmp/app", args=["3000"], log="/tmp/app.log") == (
         '( exec </dev/null >/tmp/app.log 2>&1; timeout -s KILL 30 /tmp/app 3000; echo "[exit $?]" ) &')
     assert t["read_log"].render(path="/tmp/app.log") == "tail -c 4000 /tmp/app.log"
@@ -103,7 +103,7 @@ def test_the_run_templates_render_exactly_what_the_target_is_meant_to_get():
 @pytest.mark.parametrize("args", [["a;b"], ["$(id)"], ["`id`"], ["a b"], ["a|b"], ["a>b"], ["a&b"], ["x" * 201], ["x"] * 9, "ok", ("a", 1), [None]])
 def test_program_arguments_outside_the_allowed_set_are_refused(args):
     with pytest.raises(ssh.TemplateError):
-        ssh.TEMPLATES["run_timed"].render(seconds="5", path="/tmp/app", args=args)
+        ssh.TEMPLATES["run_timed_logged"].render(seconds="5", path="/tmp/app", args=args)
 
 
 @pytest.mark.parametrize("name", ["a b", "a/b", "a;b", "-x", ".hidden", "", "x" * 65, "$(id)"])
@@ -116,7 +116,7 @@ def test_process_names_outside_the_allowed_set_are_refused(name):
 @pytest.mark.parametrize("seconds", ["", "-1", "1.5", "3;ls", "1234567", "abc"])
 def test_the_time_slot_takes_only_a_short_whole_number(seconds):
     with pytest.raises(ssh.TemplateError):
-        ssh.TEMPLATES["run_timed"].render(seconds=seconds, path="/tmp/app", args=[])
+        ssh.TEMPLATES["run_timed_logged"].render(seconds=seconds, path="/tmp/app", args=[])
 
 
 def test_the_run_templates_only_ever_name_files_in_tmp():
