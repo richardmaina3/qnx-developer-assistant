@@ -152,7 +152,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Start a QNX project from a template and build it for x86_64 and aarch64le: hello (layout and a first program), message_passing (a server and a client using MsgSend and MsgReply) or resource_manager (a /dev/<name> device). Writes inside the workspace and never overwrites. Returns what to edit and what to run next.",
+    "description": "Start a QNX project from a template and build it for x86_64 and aarch64le: hello (layout and a first program), message_passing (a server and a client using MsgSend and MsgReply), resource_manager (a /dev/<name> device) or realtime (a timer-pulse thread whose lateness is measured at your priority). Writes inside the workspace and never overwrites. Returns what to edit and what to run next.",
     "inputSchema": {
       "properties": {
         "build": {
@@ -166,11 +166,12 @@
           "type": "string"
         },
         "template": {
-          "description": "hello, message_passing (a server and a client) or resource_manager",
+          "description": "hello, message_passing (a server and a client), resource_manager or realtime",
           "enum": [
             "hello",
             "message_passing",
-            "resource_manager"
+            "resource_manager",
+            "realtime"
           ],
           "type": "string"
         }

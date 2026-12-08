@@ -21,8 +21,8 @@ from qnx_dev_assistant.tools.core import build, new_project, run
 
 HAVE_SDP = (sdp_env.sdp_root() / ("qnxsdp-env.bat" if os.name == "nt" else "qnxsdp-env.sh")).is_file()
 HAVE_TARGET = os.environ.get("QNX_RUN_INTEGRATION") == "1"
-NAMES = {"hello": "greeter", "message_passing": "pingpong", "resource_manager": "gadget"}
-PROGRAMS = ["greeter", "pingpong_server", "pingpong_client", "gadget"]
+NAMES = {"hello": "greeter", "message_passing": "pingpong", "resource_manager": "gadget", "realtime": "ticker"}
+PROGRAMS = ["greeter", "pingpong_server", "pingpong_client", "gadget", "ticker"]
 
 pytestmark = [pytest.mark.integration, pytest.mark.skipif(not HAVE_SDP, reason="needs a QNX SDP install")]
 target_only = pytest.mark.skipif(not HAVE_TARGET, reason="set QNX_RUN_INTEGRATION=1 with a running target")
@@ -104,3 +104,42 @@ def test_the_resource_manager_serves_its_device_for_reading_and_writing(made, cl
     assert int(direct("echo " + "x" * 200 + " > /dev/gadget; cat /dev/gadget | wc -c").stdout) == 128  # the device holds at most 128 bytes
     direct("slay -Q -s KILL gadget")
     assert direct("ls /dev/gadget").returncode != 0  # the path goes away with the program that served it
+
+
+@target_only
+def test_the_realtime_program_prints_its_figures_and_a_higher_priority_keeps_its_tail_shorter(made, clean_target):
+    workspace, _ = made
+    binary = "ticker/nto/x86_64/o/ticker"
+    figures = re.compile(r"ticker: (\d+) wake-ups, lateness in microseconds: median (\d+), p99 (\d+), max (\d+), missed (\d+)")
+    p99 = {}
+    for priority in (60, 5):
+        out = asyncio.run(tool(workspace)(binary=binary, args=[str(priority), "10", "2"], timeout_s=20))
+        header, result = out["stdout"].splitlines()
+        assert out["exit_code"] == 0 and f"periodic thread at priority {priority}, every 10 ms for 2 s, against 2 busy threads at priority 5" in header
+        match = figures.fullmatch(result)
+        assert match and int(match.group(1)) == 200, result
+        p99[priority] = int(match.group(3))
+    assert p99[60] < p99[5], p99   # emulated: only the ordering is claimed, not the microseconds
+    quiet = asyncio.run(tool(workspace)(binary=binary, args=["60", "10", "1", "noload"], timeout_s=20))
+    assert "with no busy threads" in quiet["stdout"] and "against" not in quiet["stdout"]
+
+
+@target_only
+@pytest.mark.parametrize("args", [["0"], ["64"], ["x"], ["60", "0"], ["60", "1001"], ["60", "10", "0"], ["60", "10", "61"], ["60", "10", "2", "maybe"],
+                                   ["60", "10", "2", "load", "more"], ["-h"], ["6x"], ["60", "10", "2.5"]])
+def test_the_realtime_program_refuses_arguments_outside_its_ranges_with_its_usage_and_status_2(made, clean_target, args):
+    workspace, _ = made
+    out = asyncio.run(tool(workspace)(binary="ticker/nto/x86_64/o/ticker", args=args, timeout_s=10))
+    assert out["exit_code"] == 2 and out["stderr"] == "usage: ticker [priority 1-63] [period_ms 1-1000] [seconds 1-60] [load|noload]" and "stdout" not in out
+
+
+@target_only
+def test_qnx_processes_shows_the_periodic_thread_above_the_busy_threads(made, clean_target):
+    from qnx_dev_assistant.tools.core import processes
+    workspace, _ = made
+    context = ToolContext(CommandRunner(), workspace=workspace)
+    started = asyncio.run(run.make(context)(binary="ticker/nto/x86_64/o/ticker", args=["60", "10", "20"], timeout_s=30, background=True))
+    assert started["status"] == "running"
+    seen = asyncio.run(processes.make(context)(name="ticker"))
+    text = str(seen["processes"])
+    assert "ticker" in text and "60r" in text and "5r" in text, text

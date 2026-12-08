@@ -1,0 +1,811 @@
+{
+  "meta": {
+    "tool": "capture_fixture",
+    "captured": "2026-12-08",
+    "note": "qnx_run run on the real target with the sample programs; see each call's scenario and how",
+    "sdp_version": "8.0.0",
+    "target_os": "QNX"
+  },
+  "calls": [
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_1",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_1",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:55 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_1",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 60 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n389500930\n389509138\n389509140\n389537813\n@@qda-run\ntick: periodic thread at priority 60, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2124, p99 3300, max 8859, missed 0\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.389500930..1 SLOG2_INFO\nC 18 io_sock.163853 SLOG2_INFO\nC 60 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_1",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 6.3
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_1",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_1",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:55 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_1",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 5 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n390041602\n390049810\n390049812\n390078485\n@@qda-run\ntick: periodic thread at priority 5, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2409, p99 10291, max 14147, missed 6\n\n@@qda-log\nE 20\nT 0\nC 18 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.390041602..1 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_1",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 1 of 5)",
+      "duration_s": 6.3
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_2",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_2",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:56 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_2",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 60 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n390582274\n390590482\n390590484\n390619157\n@@qda-run\ntick: periodic thread at priority 60, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 1341, p99 2480, max 2563, missed 0\n\n@@qda-log\nE 20\nT 0\nC 15 io_sock.163853 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.390582274..1 SLOG2_INFO\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_2",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 6.3
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_2",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_2",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:56 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_2",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 5 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n391122946\n391131154\n391131156\n391159829\n@@qda-run\ntick: periodic thread at priority 5, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2207, p99 10124, max 12479, missed 6\n\n@@qda-log\nE 20\nT 0\nC 18 io_sock.163853 SLOG2_INFO\nC 60 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.391122946..1 SLOG2_INFO\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_2",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 2 of 5)",
+      "duration_s": 6.2
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_3",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_3",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:56 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_3",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 60 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n391663618\n391671826\n391671828\n391700501\n@@qda-run\ntick: periodic thread at priority 60, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 1268, p99 2448, max 2630, missed 0\n\n@@qda-log\nE 20\nT 0\nC 15 io_sock.163853 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.391663618..1 SLOG2_INFO\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_3",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 6.2
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_3",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_3",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 1.0
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:56 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_3",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 5 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n392204290\n392212498\n392212500\n392241173\n@@qda-run\ntick: periodic thread at priority 5, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2510, p99 9962, max 23545, missed 5\n\n@@qda-log\nE 20\nT 0\nC 15 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.392204290..1 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_3",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 3 of 5)",
+      "duration_s": 6.1
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_4",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_4",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:57 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_4",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 60 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n392744962\n392753170\n392753172\n392781845\n@@qda-run\ntick: periodic thread at priority 60, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 1781, p99 2970, max 5905, missed 0\n\n@@qda-log\nE 20\nT 0\nC 1 sshd_session.392744962..1 SLOG2_INFO\nC 1 sshd_session.392720402 SLOG2_INFO\nC 19 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.392712194..1 SLOG2_INFO\nC 60 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.392720402..0 SLOG2_INFO\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_4",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 6.2
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_4",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_4",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.8
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:57 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_4",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 5 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n393285634\n393293842\n393293844\n393322517\n@@qda-run\ntick: periodic thread at priority 5, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2705, p99 9153, max 12818, missed 3\n\n@@qda-log\nE 20\nT 0\nC 18 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.393285634..1 SLOG2_INFO\nC 1 sshd_session.393261074 SLOG2_INFO\nC 60 io_usb_otg.282643 SLOG2_NOTICE\nC 1 sshd_session.393261074..0 SLOG2_INFO\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_4",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 4 of 5)",
+      "duration_s": 6.3
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_5",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_5",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.7
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:57 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_5",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 60 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n393826306\n393834514\n393834516\n393863189\n@@qda-run\ntick: periodic thread at priority 60, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 1487, p99 2644, max 2834, missed 0\n\n@@qda-log\nE 20\nT 0\nC 18 io_sock.163853 SLOG2_INFO\nC 1 sshd_session.393826306..1 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_60_5",
+      "how": "the real-time template, one periodic thread at priority 60 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 6.2
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "slay -Q -s KILL tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_5",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.6
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "cat > /tmp/tick && chmod 755 /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_5",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.9
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "ls -l /tmp/tick"
+      ],
+      "returncode": 0,
+      "stdout": "-rwxr-xr-x  1 root root 255992 2026-12-04 22:57 /tmp/tick\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_5",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 0.5
+    },
+    {
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "LogLevel=ERROR",
+        "-o",
+        "ConnectTimeout=10",
+        "qnx-qemu",
+        "rm -f /data/var/dumper/tick.core 2>/dev/null; s=$(date '+%m %d %H:%M:%S'); printf '@@qda-pids\\n'; pidin -F '%a' 2>/dev/null; printf '@@qda-run\\n'; timeout -s KILL 20 /tmp/tick 5 10 5; r=$?; printf '\\n@@qda-log\\n'; slog2info -S -t 2>/dev/null | awk -v s=\"$s\" 'BEGIN{split(\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\",n,\" \");for(i=1;i<=12;i++)m[n[i]]=sprintf(\"%02d\",i)} {ts=m[$1]\" \"$2\" \"$3;sev=\"\";for(i=4;i<=NF;i++)if($i~/^SLOG2_/){sev=$i;break}if(sev==\"\")next;bad=(sev~/SHUTDOWN|CRITICAL|ERROR|WARNING/);if(ts<s){if(bad)e++;next}if(bad){if(++l<=1000)print \"L \"$0;else t=1}else c[$4\" \"sev]++} END{print \"E \"e+0;print \"T \"t+0;for(k in c)print \"C \"c[k]\" \"k}' 2>/dev/null; exit $r"
+      ],
+      "returncode": 0,
+      "stdout": "@@qda-pids\n     pid\n       1\n   16387\n   28676\n   49157\n   57351\n   61446\n   65544\n  131081\n  143370\n  155659\n  159756\n  163853\n  225297\n  249870\n  253967\n  258064\n  282643\n394366978\n394375186\n394375188\n394403861\n@@qda-run\ntick: periodic thread at priority 5, every 10 ms for 5 s, against 2 busy threads at priority 5\ntick: 500 wake-ups, lateness in microseconds: median 2488, p99 9189, max 13505, missed 3\n\n@@qda-log\nE 20\nT 0\nC 15 io_sock.163853 SLOG2_INFO\nC 50 io_usb_otg.282643 SLOG2_NOTICE\n",
+      "stderr": "",
+      "timed_out": false,
+      "scenario": "rt_5_5",
+      "how": "the real-time template, one periodic thread at priority 5 against busy threads at priority 5 (run 5 of 5)",
+      "duration_s": 6.2
+    }
+  ]
+}

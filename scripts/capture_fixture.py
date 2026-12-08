@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 from qnx_dev_assistant.fixtures.capture import (
-    DEFAULT_TEMPLATES, SIGNAL_SCENARIOS, capture_build, capture_failures, capture_logs, capture_processes, capture_run, capture_target, write_fixture,
+    DEFAULT_TEMPLATES, SIGNAL_SCENARIOS, capture_build, capture_failures, capture_logs, capture_processes, capture_realtime, capture_run, capture_target, write_fixture,
 )
 from qnx_dev_assistant.fixtures.scrub import ScrubError
 from qnx_dev_assistant.qnx.runner import CommandRunner
@@ -56,6 +56,10 @@ def main() -> int:
                         help="instead run qnx_run on your running target with run_modes raising each signal that ends a program "
                              "(SIGNAL_SCENARIOS), to record the exit status each one gives; the program is copied to /tmp on the "
                              "target and removed afterwards")
+    parser.add_argument("--realtime", action="store_true",
+                        help="instead write and build the real-time template, and run it on your running target (--arch chooses which) "
+                             "five times at priority 60 and five at 5, alternating, to record how late its wake-ups are; the "
+                             "program is copied to /tmp on the target and removed afterwards")
     parser.add_argument("--processes", metavar="SAMPLES",
                         help="instead record the process listing on your running target for each scenario in PROCESS_SCENARIOS, "
                              "starting the built sample programs in this folder (target/samples) in the background; they are "
@@ -70,6 +74,8 @@ def main() -> int:
             fixture = asyncio.run(capture_logs(CommandRunner(), args.logs, max_lines=max(args.max_lines, 500)))
         elif args.processes:
             fixture = asyncio.run(capture_processes(CommandRunner(), args.processes, max_lines=args.max_lines))
+        elif args.realtime:
+            fixture = asyncio.run(capture_realtime(CommandRunner(), arch=args.arch, max_lines=args.max_lines))
         elif args.signals:
             fixture = asyncio.run(capture_run(CommandRunner(), args.signals, max_lines=args.max_lines, scenarios=SIGNAL_SCENARIOS))
         elif args.run:

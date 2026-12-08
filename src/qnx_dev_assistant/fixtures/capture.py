@@ -287,7 +287,19 @@ AARCH64_SCENARIOS: dict[str, RunScenario] = {
     if name in ("ok", "fail", "usage_error", "hang", "client_with_server", "client_without_server", "log_ok", "log_fail", "log_crash",
                 "signal_11", "signal_6")
 }
-_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader", "log_writer")
+_SAMPLE_PROGRAMS = ("run_modes", "message_server", "message_client", "client_a", "client_b", "run_modes.o", "wrong_loader", "log_writer", "tick")
+
+
+# The real-time template under load (busy threads at priority 5), at two priorities, five times each, alternating so that a slow minute on the host
+# affects both. ``tick`` is the template rendered under that name.
+REALTIME_PROJECT = "tick"
+REALTIME_RUNS = 5
+REALTIME_SCENARIOS: dict[str, RunScenario] = {
+    f"rt_{priority}_{run}": RunScenario(
+        f"the real-time template, one periodic thread at priority {priority} against busy threads at priority 5 (run {run} of {REALTIME_RUNS})",
+        f"{REALTIME_PROJECT}/nto/x86_64/o/{REALTIME_PROJECT}", (str(priority), "10", "5"), 20)
+    for run in range(1, REALTIME_RUNS + 1) for priority in (60, 5)
+}
 
 
 async def _clean_target(runner: Runner, alias: str) -> None:
@@ -349,6 +361,23 @@ async def capture_run(runner: Runner, samples: str | Path, max_lines: int = 200,
     finally:
         await _clean_target(runner, alias)
     return scrub_fixture({"meta": meta, "calls": calls}, alias=alias, max_lines=max_lines, normalised=shown_as)
+
+
+async def capture_realtime(runner: Runner, arch: str = "x86_64", max_lines: int = 200) -> dict[str, Any]:
+    """The real-time template, written and built in a temporary folder, run at priority 60 and at 5 on the real target.
+
+    The scenarios alternate the two priorities REALTIME_RUNS times; the result is the evidence that a higher priority bounds
+    the wake-up lateness under load. The program is copied to the target's /tmp and removed again afterwards.
+    """
+    from ..context import ToolContext
+    from ..tools.core import new_project
+
+    scenarios = REALTIME_SCENARIOS if arch == "x86_64" else {n: replace(s, binary=_aarch64(s.binary)) for n, s in REALTIME_SCENARIOS.items()}
+    with tempfile.TemporaryDirectory(prefix="qda-realtime-") as tmp:
+        made = await new_project.make(ToolContext(runner, workspace=Path(tmp)))(template="realtime", name=REALTIME_PROJECT)
+        if made.get("status") != "ok":
+            raise ValueError(f"the real-time template did not build: {made}")
+        return await capture_run(runner, tmp, max_lines=max_lines, scenarios=scenarios, arch=arch)
 
 
 @dataclass(frozen=True)

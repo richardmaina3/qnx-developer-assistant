@@ -22,7 +22,7 @@ from qnx_dev_assistant.tools.core import new_project
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "target" / "samples"
-NAMES = {"hello": "greeter", "message_passing": "pingpong", "resource_manager": "gadget"}
+NAMES = {"hello": "greeter", "message_passing": "pingpong", "resource_manager": "gadget", "realtime": "ticker"}
 MAKE_FILES = ["Makefile", "common.mk", "nto/Makefile", "nto/x86_64/Makefile", "nto/x86_64/o/Makefile",
               "nto/aarch64/Makefile", "nto/aarch64/o-le/Makefile"]
 CLEAN_BUILD = {"status": "ok", "project": "x", "builds": [{"arch": "x86_64", "ok": True, "seconds": 0.6, "binaries": []},
@@ -36,7 +36,8 @@ def expected_files(template, name):
     sources = {"hello": {name: [f"{name}.cpp", f"{name}.use"]},
                "message_passing": {f"{name}_server": [f"{name}_server.cpp", f"{name}_server.use"],
                                    f"{name}_client": [f"{name}_client.cpp", f"{name}_client.use"]},
-               "resource_manager": {name: [f"{name}.cpp", f"{name}.use"]}}[template]
+               "resource_manager": {name: [f"{name}.cpp", f"{name}.use"]},
+               "realtime": {name: [f"{name}.cpp", f"{name}.use"]}}[template]
     return {project: sorted(MAKE_FILES + names) for project, names in sources.items()}
 
 
@@ -142,6 +143,14 @@ def test_the_resource_manager_result_tells_how_to_read_and_write_the_device(tmp_
     assert "ssh qnx-qemu cat /dev/gadget" in out["next"][1] and "/dev/gadget is served by this process" in out["teaches"]
 
 
+def test_the_realtime_result_says_how_to_compare_two_priorities_and_where_to_see_the_threads(tmp_path):
+    out, _ = run_tool(tmp_path, "realtime")
+    first, second = out["next"][0], out["next"][1]
+    assert "binary=ticker/nto/x86_64/o/ticker args=[60]" in first and "args=[5]" in first and "p99" in first
+    assert "args=[60,10,20] background=true" in second and "qnx_processes name=ticker" in second
+    assert "priority" in out["teaches"] and "SIGEV_PULSE" in out["teaches"] and out["built_for"] == "x86_64 and aarch64le"
+
+
 def test_without_the_build_nothing_is_built_and_the_result_does_not_claim_it_was(tmp_path):
     out, build = run_tool(tmp_path, "hello", build=False)
     assert build.await_count == 0 and out["status"] == "ok" and "built_for" not in out and "built" not in out["projects"][0]
@@ -228,6 +237,14 @@ def test_the_tool_writes_files_so_it_is_not_read_only_but_it_destroys_nothing(tm
     assert tool.annotations.read_only_hint is False and tool.annotations.destructive_hint is False
     assert len(result.content) == 1 and not result.is_error and "\n" not in result.content[0].text
     assert json.loads(result.content[0].text)["status"] == "ok" and (tmp_path / "greeter" / "greeter.cpp").is_file()
+
+
+@pytest.mark.parametrize("template", sorted(NAMES))
+def test_every_template_is_accepted_by_the_servers_own_parameter_check(tmp_path, template):
+    listed, result = call_over_mcp(tmp_path, {"template": template, "name": NAMES[template]})
+    tool = next(t for t in listed.tools if t.name == "qnx_new_project")
+    assert not result.is_error and json.loads(result.content[0].text)["template"] == template
+    assert sorted(tool.input_schema["properties"]["template"]["enum"]) == sorted(NAMES)
 
 
 @pytest.mark.parametrize("arguments", [

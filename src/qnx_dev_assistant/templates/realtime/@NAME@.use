@@ -1,0 +1,11 @@
+%C - how late a periodic thread wakes at a given priority
+
+Syntax: @NAME@ [priority] [period_ms] [seconds] [load|noload]
+
+  A thread woken by a QNX timer pulse every period_ms (default 10) for the given number of
+  seconds (default 5) records how late each wake-up is and prints the median, the 99th
+  percentile (p99), the maximum and the number of wake-ups more than one period late.
+  priority is 1 to 63 (default 5, the priority of the load). With load (the default) one
+  busy thread per CPU runs at priority 5 meanwhile, below the shell; noload leaves the
+  system idle. Needs root to set the priority. Exits 0; exits 2 for wrong arguments or -h; exits 1
+  when a QNX call fails.

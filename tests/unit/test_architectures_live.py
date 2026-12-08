@@ -65,9 +65,9 @@ def built():
 def clean_targets():
     def wipe():
         for arch in ("x86_64", "aarch64le"):
-            for name in PROJECTS + ["greeter", "pingpong_server", "pingpong_client", "gadget"]:
+            for name in PROJECTS + ["greeter", "pingpong_server", "pingpong_client", "gadget", "ticker"]:
                 direct(arch, f"slay -Q -s KILL {name}")
-            direct(arch, "rm -f " + " ".join(f"/tmp/{n} /tmp/{n}.log" for n in PROJECTS + ["greeter", "pingpong_server", "pingpong_client", "gadget"]))
+            direct(arch, "rm -f " + " ".join(f"/tmp/{n} /tmp/{n}.log" for n in PROJECTS + ["greeter", "pingpong_server", "pingpong_client", "gadget", "ticker"]))
     wipe()
     yield
     wipe()
@@ -134,7 +134,7 @@ def made():
     with tempfile.TemporaryDirectory(prefix="qda-arch-new-") as tmp:
         workspace = Path(tmp)
         results = {t: asyncio.run(new_project.make(context(workspace))(template=t, name=n))
-                   for t, n in (("hello", "greeter"), ("message_passing", "pingpong"), ("resource_manager", "gadget"))}
+                   for t, n in (("hello", "greeter"), ("message_passing", "pingpong"), ("resource_manager", "gadget"), ("realtime", "ticker"))}
         yield workspace, results
 
 
@@ -174,3 +174,18 @@ def test_the_resource_manager_template_serves_its_device_on_the_aarch64_target(m
     assert direct("aarch64le", "cat /dev/gadget").stdout == "brand new text\n"
     direct("aarch64le", "slay -Q -s KILL gadget")
     assert direct("aarch64le", "ls /dev/gadget").returncode != 0
+
+
+def test_the_realtime_template_shows_a_higher_priority_waking_closer_to_its_due_time_on_each_target(made, clean_targets):
+    workspace, results = made
+    ctx = context(workspace)
+    entry = results["realtime"]["projects"][0]
+    figures = re.compile(r"(\d+) wake-ups, lateness in microseconds: median (\d+), p99 (\d+), max (\d+), missed (\d+)")
+    for arch, binary in (("x86_64", entry["binary"]), ("aarch64le", entry["binary_aarch64"])):
+        p99 = {}
+        for priority in (60, 5):
+            out = asyncio.run(run.make(ctx)(binary=binary, args=[str(priority), "10", "2"], timeout_s=20))
+            match = figures.search(out["stdout"])
+            assert out["exit_code"] == 0 and match and int(match.group(1)) == 200 and ctx.last_arch == arch, out
+            p99[priority] = int(match.group(3))
+        assert p99[60] < p99[5], (arch, p99)   # emulated targets: the ordering is claimed, not the microseconds

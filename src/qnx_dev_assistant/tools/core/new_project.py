@@ -8,6 +8,7 @@ shows one thing that is particular to QNX:
 * ``hello``: the project layout and a first program (the general starting point)
 * ``message_passing``: native message passing, ``MsgSend`` blocking until the server's ``MsgReply``
 * ``resource_manager``: a ``/dev/<name>`` device served by the program (``resmgr`` and ``iofunc``)
+* ``realtime``: a periodic thread woken by a native timer pulse, its wake-up lateness measured at a priority you choose
 
 The templates are our own code (``qnx_dev_assistant/templates``). The only thing substituted in them is the
 project name, which is validated first, so nothing a caller types can become code. The tool never overwrites:
@@ -34,7 +35,7 @@ from . import build as qnx_build
 PLACEHOLDER = "@NAME@"
 NAME_PATTERN = r"^[a-z][a-z0-9_]{0,23}$"  # short enough for the _server and _client suffixes and for a /dev path
 ProjectName = Annotated[str, StringConstraints(pattern=NAME_PATTERN)]
-TemplateName = Literal["hello", "message_passing", "resource_manager"]
+TemplateName = Literal["hello", "message_passing", "resource_manager", "realtime"]
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,13 @@ TEMPLATES: dict[str, Template] = {
         teaches="A resource manager owns a path: /dev/{n} is served by this process, and open, read and write on it arrive as messages.",
         next_steps=("qnx_run binary={p}/nto/x86_64/o/{p} background=true timeout_s=60",
                     "in your own terminal: ssh qnx-qemu cat /dev/{n}   and   ssh qnx-qemu \"echo new text > /dev/{n}\""),
+    ),
+    "realtime": Template(
+        parts=(("", ""),),
+        teaches=("QNX schedules by priority: a thread above the busy threads' priority 5 preempts them at once, so its wake-ups stay close to on time; "
+                 "at 5 or below it waits its turn. The timer is a native one: SIGEV_PULSE delivers a pulse, MsgReceivePulse waits for it."),
+        next_steps=("qnx_run binary={p}/nto/x86_64/o/{p} args=[60]   then   qnx_run binary={p}/nto/x86_64/o/{p} args=[5]   and compare p99 and missed",
+                    "to see the threads, start it with args=[60,10,20] background=true and call qnx_processes name={p} while it runs"),
     ),
 }
 
@@ -116,12 +124,12 @@ def _built(result: dict[str, Any]) -> tuple[bool, dict[str, Any] | None]:
 
 def make(ctx: ToolContext) -> Callable[..., Awaitable[dict[str, Any]]]:
     async def qnx_new_project(
-        template: Annotated[TemplateName, Field(description="hello, message_passing (a server and a client) or resource_manager")],
+        template: Annotated[TemplateName, Field(description="hello, message_passing (a server and a client), resource_manager or realtime")],
         name: Annotated[ProjectName, Field(description="Project name: lowercase letters, digits, underscores; at most 24")],
         build: Annotated[bool, Field(description="Build it for both architectures after writing it")] = True,
     ) -> dict[str, Any]:
         if template not in TEMPLATES or not re.fullmatch(NAME_PATTERN, name):
-            return _error("the template or the name is not valid", "Use hello, message_passing or resource_manager, and a lowercase name of at most 24 characters.")
+            return _error("the template or the name is not valid", "Use hello, message_passing, resource_manager or realtime, and a lowercase name of at most 24 characters.")
         projects = render(template, name)
         folders: dict[str, Path] = {}
         for project in projects:
@@ -175,17 +183,19 @@ SPEC = ToolSpec(
     toolset="core",
     description=(
         "Start a QNX project from a template and build it for x86_64 and aarch64le: hello (layout and a first program), "
-        "message_passing (a server and a client using MsgSend and MsgReply) or resource_manager (a /dev/<name> device). "
+        "message_passing (a server and a client using MsgSend and MsgReply), resource_manager (a /dev/<name> device) or "
+        "realtime (a timer-pulse thread whose lateness is measured at your priority). "
         "Writes inside the workspace and never overwrites. Returns what to edit and what to run next."
     ),
     safety=SafetyClass.BUILD,
     factory=make,
-    qnx_tooling=("qnxsdp-env", "make", "qcc", "recurse.mk", "name_attach", "resmgr_attach"),
+    qnx_tooling=("qnxsdp-env", "make", "qcc", "recurse.mk", "name_attach", "resmgr_attach", "timer_create", "MsgReceivePulse"),
     success_metric=(
         "Each template builds with no edits for both architectures, with no warnings, and runs on the QEMU target: hello prints its "
         "greeting and the operating system it runs on, the message-passing pair exchanges a message (the server reports ready, the "
         "client prints the reply), and the resource manager serves /dev/<name> so that reading returns its text and writing "
-        "replaces it. A folder that exists is never overwritten, and names are limited to lowercase letters, digits and underscores."
+        "replaces it, and realtime prints its lateness figures with a lower p99 at a high priority than at the load's priority 5 under load. "
+        "A folder that exists is never overwritten, and names are limited to lowercase letters, digits and underscores."
     ),
     example_output=(
         '{"status": "ok", "template": "hello", "projects": [{"project": "greeter", "edit": ["greeter/greeter.cpp", '
