@@ -48,6 +48,44 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
+    "description": "Read the QNX documentation installed with your SDP, offline. Give a function or utility name (MsgSend, slog2info) to open its page: summary, synopsis, description and section names. Give words to search every book. Give an id from a hit to open that page; section reads one part in full (Errors, Options). Read-only.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "description": "A function or utility name, an id from a search hit, or words to search for",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "maxLength": 48,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Read this section of the page in full, e.g. Errors"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "qnx_docs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Check the QNX setup (SDP install and version, ssh key and alias, target reachable, target /data healthy) and say what to fix. Run it first, and whenever a QNX tool fails. Reads only; prints fix commands, never changes anything.",
     "inputSchema": {
       "properties": {},
